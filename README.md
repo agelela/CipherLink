@@ -22,7 +22,9 @@ More detail: [architecture](docs/architecture.md) ·
 [cryptography](docs/cryptography.md) · [PKI](docs/pki.md) · [HTTP API](docs/api.md) ·
 [demonstration script](docs/demonstration.md) ·
 [requirements traceability](docs/requirements-traceability.md) ·
-[design decisions](docs/implementation-plan.md)
+[design decisions](docs/implementation-plan.md) ·
+[complete project guide (PDF)](output/pdf/SecureMsg-Project-Guide.pdf) ·
+[editable guide source](docs/complete-project-guide.md)
 
 ## 1. Overview
 
@@ -322,7 +324,7 @@ Open both instance pages side by side.
 uv run pytest
 ```
 
-About 332 tests, roughly two minutes (the integration tests start real processes and wait for
+334 tests at the last full run, roughly two minutes (the integration tests start real processes and wait for
 real certificates to expire). Parts: `tests/test_public_key.py`, `test_symmetric_encryption.py`,
 `test_integrity.py`, `test_certificates.py`, `test_pki.py`, `test_messaging.py`,
 `test_cli.py`, `test_from_scratch.py`, `test_integration.py`.
