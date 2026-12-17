@@ -24,6 +24,7 @@ More detail: [architecture](docs/architecture.md) ·
 [requirements traceability](docs/requirements-traceability.md) ·
 [design decisions](docs/implementation-plan.md) ·
 [complete project guide (PDF)](output/pdf/SecureMsg-Project-Guide.pdf) ·
+[examiner presentation (PowerPoint)](output/presentations/SecureMsg-Examiner-Presentation.pptx) ·
 [editable guide source](docs/complete-project-guide.md)
 
 ## 1. Overview
