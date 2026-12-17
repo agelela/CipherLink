@@ -3,6 +3,7 @@
 import logging
 import threading
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from pathlib import Path
 
 import httpx
@@ -79,6 +80,51 @@ def create_app(directory: Path, http=None, initialize_on_startup: bool = True) -
     activity = Activity()
     identity = Identity(directory, config, http, activity)
     messenger = Messenger(identity, http, activity)
+    config_lock = threading.Lock()
+    identity_removed = False
+
+    def refresh_peer_config() -> bool:
+        """Reload the local peer list after CA-side identity changes."""
+        nonlocal config, identity_removed
+        with config_lock:
+            if identity_removed:
+                return False
+            config_path = directory / "config.json"
+            if not config_path.is_file():
+                identity_removed = True
+                for peer in config.peers:
+                    messenger.forget_peer(peer)
+                activity.add("This identity was removed from the Certificate Authority", "warn")
+                return False
+
+            updated = Config.load(config_path)
+            if (
+                updated.identity != config.identity
+                or updated.host != config.host
+                or updated.port != config.port
+                or updated.ca_url != config.ca_url
+                or updated.enrollment_token != config.enrollment_token
+                or updated.session_lifetime != config.session_lifetime
+            ):
+                identity_removed = True
+                for peer in config.peers:
+                    messenger.forget_peer(peer)
+                activity.add("This identity's local configuration was replaced", "warn")
+                return False
+
+            changed_peers = {
+                peer
+                for peer, url in config.peers.items()
+                if updated.peers.get(peer) != url
+            }
+            if updated.peers != config.peers:
+                config = replace(config, peers=updated.peers)
+                identity.config = config
+                messenger.config = config
+                for peer in changed_peers:
+                    messenger.forget_peer(peer)
+                activity.add("Recipient list updated from the local identity configuration")
+            return True
 
     def initialize() -> None:
         """Startup check: generate keys if needed, then enroll or renew if needed."""
@@ -112,22 +158,32 @@ def create_app(directory: Path, http=None, initialize_on_startup: bool = True) -
 
     @app.get("/health")
     def health():
+        if not refresh_peer_config():
+            raise AppError(410, "identity_removed", "this identity has been removed")
         return {"status": "ok", "service": "instance", "identity": config.identity}
 
     @app.get("/identity")
     def get_identity():
+        if not refresh_peer_config():
+            raise AppError(410, "identity_removed", "this identity has been removed")
         return {"identity": config.identity}
 
     @app.get("/certificate/status")
     def certificate_status():
+        if not refresh_peer_config():
+            raise AppError(410, "identity_removed", "this identity has been removed")
         return identity.status()
 
     @app.post("/handshake", status_code=201)
     def handshake(body: Handshake):
+        if not refresh_peer_config():
+            raise AppError(410, "identity_removed", "this identity has been removed")
         return messenger.accept_handshake(body.model_dump())
 
     @app.post("/messages", status_code=201)
     def messages(body: EncryptedMessage):
+        if not refresh_peer_config():
+            raise AppError(410, "identity_removed", "this identity has been removed")
         return messenger.accept_message(body.model_dump())
 
     # --- routes used by this instance's own GUI -------------------------------------------
@@ -142,9 +198,11 @@ def create_app(directory: Path, http=None, initialize_on_startup: bool = True) -
 
     @ui.get("/state")
     def state():
+        active = refresh_peer_config()
         sessions = messenger.sessions()
         return {
             "identity": config.identity,
+            "identity_removed": not active,
             "endpoint": f"http://{config.host}:{config.port}",
             "ca": {"url": config.ca_url, "online": reachable(config.ca_url)},
             "certificate": identity.status(),
@@ -155,7 +213,7 @@ def create_app(directory: Path, http=None, initialize_on_startup: bool = True) -
                     "online": reachable(url),
                     "session_expires_at": sessions.get(peer),
                 }
-                for peer, url in config.peers.items()
+                for peer, url in (config.peers.items() if active else [])
             ],
             "messages": messenger.history(),
             "activity": activity.list(),
@@ -163,19 +221,27 @@ def create_app(directory: Path, http=None, initialize_on_startup: bool = True) -
 
     @ui.post("/send", status_code=201)
     def send(body: SendRequest):
+        if not refresh_peer_config():
+            raise AppError(410, "identity_removed", "this identity has been removed")
         return messenger.send(body.recipient, body.text)
 
     @ui.post("/renew")
     def renew():
+        if not refresh_peer_config():
+            raise AppError(410, "identity_removed", "this identity has been removed")
         identity.renew_now()
         return identity.status()
 
     @ui.post("/verify")
     def verify(body: PeerRequest):
+        if not refresh_peer_config():
+            raise AppError(410, "identity_removed", "this identity has been removed")
         return identity.fetch_peer_certificate(body.peer).to_public_dict()
 
     @ui.post("/end-session")
     def end_session(body: PeerRequest):
+        if not refresh_peer_config():
+            raise AppError(410, "identity_removed", "this identity has been removed")
         messenger.end_session(body.peer)
         return {"status": "ok"}
 

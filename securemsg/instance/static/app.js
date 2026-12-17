@@ -87,6 +87,7 @@ const ui = {
   refreshing: false,
   failures: 0,
   peerSig: "",
+  peerUrls: {},
   action: null, // "renew" | "verify" | "end" while one is running
   sending: false,
   verify: {}, // peer -> result of the last "Check certificate" on this page
@@ -268,7 +269,12 @@ function renderCertificate(s) {
 
 function syncPeers(peers) {
   const select = $("recipient");
-  const signature = peers.map((p) => p.identity).join("|");
+  const nextUrls = Object.fromEntries(peers.map((p) => [p.identity, p.url]));
+  for (const [identity, url] of Object.entries(ui.peerUrls)) {
+    if (nextUrls[identity] !== url) delete ui.verify[identity];
+  }
+  const signature = peers.map((p) => `${p.identity}:${p.url}`).join("|");
+  ui.peerUrls = nextUrls;
   if (signature === ui.peerSig) return; // never rebuild the list, or reset the choice, unless it really changed
   const previous = select.value;
   select.replaceChildren(
@@ -297,10 +303,13 @@ function renderConversationHead(s) {
   }
 
   const lines = [];
-  if (peer.session_expires_at) {
+  const hasMessagesWithPeer = s.messages.some((message) => message.peer === peer.identity);
+  if (!hasMessagesWithPeer) {
+    lines.push({ tone: "neutral", icon: "dotOff", text: `No messages with ${name} yet. SecureMsg checks the certificate and establishes a key before the first message is sent.` });
+  } else if (peer.session_expires_at) {
     lines.push({ tone: "ok", icon: "check", text: `Secure session open until ${clockTime(peer.session_expires_at)}. It was set up after ${name}'s certificate was verified.` });
   } else {
-    lines.push({ tone: "neutral", icon: "dotOff", text: `No secure session yet. Your first message checks ${name}'s certificate and sets up a key before anything is sent.` });
+    lines.push({ tone: "neutral", icon: "dotOff", text: `No secure session yet. Your next message checks ${name}'s certificate and sets up a key before anything is sent.` });
   }
   const v = ui.verify[peer.identity];
   if (v && v.ok) {
@@ -441,16 +450,19 @@ function updateControls() {
   const s = ui.state;
   const peer = selectedPeer();
   const idle = !ui.action;
-  $("recipient").disabled = !s || s.peers.length === 0;
-  $("composer-text").disabled = !s || !peer;
-  $("send-btn").disabled = !s || !peer || ui.sending;
+  const active = Boolean(s && !s.identity_removed);
+  $("recipient").disabled = !active || s.peers.length === 0;
+  $("composer-text").disabled = !active || !peer;
+  $("send-btn").disabled = !active || !peer || ui.sending;
   $("send-btn").textContent = ui.sending ? "Sending…" : "Send";
   $("send-btn").setAttribute("aria-busy", String(ui.sending));
-  $("verify-btn").disabled = !peer || !idle;
+  $("verify-btn").disabled = !active || !peer || !idle;
   $("verify-btn").textContent = ui.action === "verify" ? "Checking…" : "Check certificate";
-  $("end-btn").disabled = !peer || !peer.session_expires_at || !idle;
-  $("renew-btn").disabled = !s || !idle;
-  if (s) $("renew-btn").textContent = ui.action === "renew" ? "Renewing…" : s.certificate.state === "missing" ? "Try enrolling again" : "Renew certificate";
+  $("end-btn").disabled = !active || !peer || !peer.session_expires_at || !idle;
+  $("renew-btn").disabled = !active || !idle;
+  if (s) $("renew-btn").textContent = s.identity_removed
+    ? "Identity removed"
+    : ui.action === "renew" ? "Renewing…" : s.certificate.state === "missing" ? "Try enrolling again" : "Renew certificate";
 }
 
 function render(s) {
@@ -463,9 +475,11 @@ function render(s) {
   renderMessages(s);
   renderActivity(s);
   ui.loaded = true;
-  if (s.peers.length === 0) {
-    $("empty-title").textContent = "No one to talk to yet";
-    $("empty-text").textContent = "This instance has no other identities configured.";
+  if (s.identity_removed || s.peers.length === 0) {
+    $("empty-title").textContent = s.identity_removed ? "Identity removed" : "No one to talk to yet";
+    $("empty-text").textContent = s.identity_removed
+      ? "This identity was removed or replaced and can no longer send or receive messages."
+      : "This instance has no other identities configured.";
     $("empty").hidden = false;
   }
   updateControls();

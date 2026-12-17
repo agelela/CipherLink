@@ -22,6 +22,17 @@ gives `500 internal_error` with no detail (the cause goes to the server log).
 | `GET /certificates/{identity}` | current certificate of an identity | `200` |
 | `GET /status` | public summary (no tokens/keys) | `200` |
 | `GET /` | HTML status page | `200` |
+| `POST /admin/identities` | add and start a local identity (loopback GUI only) | `201` |
+| `DELETE /admin/identities/{identity}` | remove local identity data (loopback GUI only) | `200` |
+
+The identity-management routes require the `x-securemsg-ui: 1` header and a loopback client and
+Host. The CA page uses these routes to provision identities and update each instance's peer list.
+The recipient dropdown in an instance refreshes from that configuration automatically.
+
+`POST /admin/identities` accepts `{ "identity": "sara" }`. It provisions the trust anchor and
+enrollment token, assigns an available local port, starts the instance, and returns its URL.
+Removing an identity deletes its local private key, certificate, configuration, and CA registry
+record.
 
 ### `POST /enroll`
 

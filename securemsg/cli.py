@@ -1,4 +1,4 @@
-"""Command line entry point: `securemsg setup | ca | instance NAME | demo ...`."""
+"""Command line entry point for setup, identity management, CA, instance and demo commands."""
 
 import argparse
 import logging
@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import storage
 from .ca.authority import DEFAULT_VALIDITY_SECONDS, CertificateAuthority
+from .identity_admin import add_identity, remove_identity
 from .pki import certificates as pki
 
 DEFAULT_DATA = Path("data")
@@ -59,6 +60,25 @@ def cmd_setup(args) -> int:
     print(f"  uv run securemsg ca                 -> http://127.0.0.1:{args.ca_port}")
     for name in names:
         print(f"  uv run securemsg instance {name:<8} -> http://127.0.0.1:{ports[name]}")
+    return 0
+
+
+def cmd_identity_add(args) -> int:
+    port = add_identity(Path(args.data), args.name)
+    print(
+        f"Added '{args.name}' on port {port}. "
+        "Its key and certificate will be created at first start."
+    )
+    return 0
+
+
+def cmd_identity_remove(args) -> int:
+    remove_identity(Path(args.data), args.name)
+    print(
+        f"Removed '{args.name}' from the CA and deleted its local key, certificate, "
+        "and configuration."
+    )
+    print("Running instances reload their recipient lists automatically.")
     return 0
 
 
@@ -163,6 +183,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("name")
     p.set_defaults(func=cmd_instance)
 
+    identity_parser = sub.add_parser(
+        "identity", help="add or remove a local messaging identity"
+    )
+    identity_sub = identity_parser.add_subparsers(dest="identity_action", required=True)
+    p = identity_sub.add_parser("add", help="authorize and provision a new identity")
+    p.add_argument("name")
+    p.set_defaults(func=cmd_identity_add)
+    p = identity_sub.add_parser("remove", help="remove an identity and its local keys")
+    p.add_argument("name")
+    p.set_defaults(func=cmd_identity_remove)
+
     p = sub.add_parser("demo", help="break or repair a certificate at the CA, for demonstrations")
     p.add_argument("action", choices=["tamper", "restore"])
     p.add_argument("name")
@@ -171,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (storage.StorageError, ValueError) as exc:
+    except (storage.StorageError, ValueError, OSError) as exc:
         print(f"error: {exc}")
         return 1
 

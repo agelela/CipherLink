@@ -87,6 +87,17 @@ class CertificateAuthority:
             self._save_registry(registry)
         return token
 
+    def unregister_identity(self, identity: str) -> None:
+        """Administrative action: remove an identity and its certificate from the registry."""
+        if not pki.valid_identity(identity):
+            raise ValueError("identity must be lowercase letters, digits, '-' or '_'")
+        with self._lock:
+            registry = self._load_registry()
+            if identity not in registry:
+                raise ValueError(f"'{identity}' is not registered")
+            del registry[identity]
+            self._save_registry(registry)
+
     def _issue(self, identity: str, key: rsa.PublicKey, record: dict, kind: str) -> str:
         certificate = pki.issue_certificate(
             identity, key, self.certificate, self._key, self.validity_seconds

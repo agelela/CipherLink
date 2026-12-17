@@ -42,7 +42,8 @@ Responsibilities, with the function that does each:
 | Responsibility | Function |
 |---|---|
 | Key generation, root certificate | `CertificateAuthority.initialize` |
-| Authorize identities | `register_identity` (administrative, run by `setup`) |
+| Authorize identities | `register_identity` (setup or local CA GUI) |
+| Remove identities | `unregister_identity` (local CA GUI or CLI) |
 | CSR reception and validation | `enroll` → `pki.verify_csr` |
 | Signing and issuance | `_issue` → `pki.issue_certificate` |
 | Renewal | `renew` |
@@ -64,8 +65,9 @@ identity it claims. The mechanism is a **per-identity one-time enrollment token*
 4. After issuance the token cannot enroll a different key (`409 already_enrolled`). Repeating the
    *same* request returns the same certificate (so a lost response is harmless).
 
-Because there is no open registration, a stranger cannot obtain a certificate for `ahmad`, or for
-any name, without that name's token.
+Because there is no open online registration, a stranger cannot obtain a certificate for `ahmad`,
+or for any name, without that name's token. The local administrator can add or remove identities
+from the loopback-only CA page, or use `securemsg identity add/remove` locally.
 
 ## Certificate lifecycle
 
@@ -180,4 +182,4 @@ policy is easy to state and to verify.
 - One root CA, no intermediates; RSA only.
 - The enrollment token is stored in plain text at the CA (the CA needs it to check the HMAC) and in
   the instance's `config.json`.
-- The administrator registers identities when running `setup`; there is no online registration.
+- Identity administration is local; there is no open online registration endpoint.

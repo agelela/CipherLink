@@ -170,7 +170,7 @@ All traffic is HTTP, as the project document requires.
 
 | Service | Routes |
 |---|---|
-| CA | `GET /health`, `POST /enroll`, `POST /renew`, `GET /certificates/{identity}`, `GET /status`, `GET /` (status page) |
+| CA | `GET /health`, `POST /enroll`, `POST /renew`, `GET /certificates/{identity}`, `GET /status`, `POST/DELETE /admin/identities` (local GUI), `GET /` (status page) |
 | Instance (peers) | `GET /health`, `GET /identity`, `GET /certificate/status`, `POST /handshake`, `POST /messages` |
 | Instance (own GUI, loopback only) | `GET /`, `/ui/api/*` |
 
@@ -200,7 +200,8 @@ Full reference with examples: [docs/api.md](docs/api.md).
 - **Private keys are protected by file permissions only**, not encrypted at rest.
 - **Sessions and message history live in memory** and are lost on restart (a new handshake happens
   automatically; the history is gone).
-- Identities are registered by `setup`; there is no runtime registration.
+- Identities are administered locally with `setup` or `securemsg identity add/remove`; there is
+  no open online registration.
 - Clocks must agree to within about a minute (handshake and renewal timestamps).
 - A captured handshake replayed within 60 s of the *receiver's restart* would be accepted, but it
   yields a session nobody can use, since only the two honest parties know the key.
@@ -233,6 +234,27 @@ Options: `setup --identities ann ben cy` (any number of instances), `--ca-port`,
 `securemsg ca --validity SECONDS` (default 86400). Session lifetime: `session_lifetime` in an
 instance's `config.json` (default 600 s).
 
+Add an identity without resetting the CA or existing keys:
+
+```powershell
+uv run securemsg identity add sara
+```
+
+You can also manage identities in the CA page at `http://127.0.0.1:8000`: use **Add an identity**
+to create and start a new instance, or use **Remove** in that identity's row. The messaging pages
+refresh their recipient dropdowns automatically; choose the person under **Talking with** before
+you send a message. The CA page returns a link to the new instance.
+
+From the CLI, remove an identity and delete its local key, certificate, and configuration:
+
+```powershell
+uv run securemsg identity remove martin
+```
+
+Removal permanently deletes that identity's local private key, certificate, and configuration and
+makes its certificate unavailable from the CA. The CA page performs the change live; CLI-only
+addition requires starting the new instance with `uv run securemsg instance NAME`.
+
 ## Running the system
 
 Create the CA, two identities, and provision trust (once):
@@ -262,6 +284,23 @@ uv run securemsg instance martin
 | Martin's GUI | http://127.0.0.1:8002 |
 
 On first start each instance generates a key pair (about a second) and enrolls automatically.
+
+For one-command launch and cleanup, use `run_examiner_demo.ps1` from the project folder:
+
+```powershell
+.\run_examiner_demo.ps1
+```
+
+Add or remove identities as part of the launch, for example:
+
+```powershell
+.\run_examiner_demo.ps1 -AddIdentities @('sara', 'layla')
+.\run_examiner_demo.ps1 -RemoveIdentities @('martin')
+```
+
+The launcher starts the CA and each configured instance, opens their pages, then stops its services
+when you press Enter in the launcher window. Once it is running, you can add or remove identities
+from the CA page without restarting the demo.
 
 ## Using the graphical interface
 

@@ -112,8 +112,11 @@ class Messenger:
         with self._state_lock:
             lock = self._send_locks.setdefault(peer, threading.Lock())
         with lock:  # keeps sequence numbers in order when two sends race
+            if peer not in self.config.peers:
+                raise AppError(404, "unknown_peer", f"'{peer}' is not a configured recipient")
             self.identity.ensure_certificate()
-            session = self._outbound.get(peer)
+            with self._state_lock:
+                session = self._outbound.get(peer)
             reused = session is not None and not session.expired
             if not reused:
                 session = self._handshake(peer)
@@ -122,7 +125,8 @@ class Messenger:
             except _SessionGone:
                 # The peer restarted or expired the session: authenticate again, once.
                 self.activity.add(f"'{peer}' no longer has our session: new handshake", "warn")
-                self._outbound.pop(peer, None)
+                with self._state_lock:
+                    self._outbound.pop(peer, None)
                 if not reused:
                     raise AppError(
                         502, "key_exchange_failed", f"'{peer}' dropped a new session"
@@ -195,7 +199,8 @@ class Messenger:
             peer_cert.not_after.timestamp(),
         )
         session = Session(session_id, peer, enc_key, mac_key, expires_at)
-        self._outbound[peer] = session
+        with self._state_lock:
+            self._outbound[peer] = session
         self.activity.add(f"Secure session {session_id[:8]}… established with '{peer}'", "ok")
         return session
 
@@ -229,11 +234,34 @@ class Messenger:
         return self._record("sent", peer, text, payload)
 
     def end_session(self, peer: str) -> None:
-        if self._outbound.pop(peer, None) is not None:
+        with self._state_lock:
+            removed = self._outbound.pop(peer, None) is not None
+        if removed:
             self.activity.add(f"Session with '{peer}' closed; the next message will re-verify")
 
+    def forget_peer(self, peer: str) -> None:
+        """Drop all local session state when a peer is removed or its endpoint changes."""
+        with self._state_lock:
+            outbound_removed = self._outbound.pop(peer, None) is not None
+            inbound_ids = [
+                session_id
+                for session_id, session in self._inbound.items()
+                if session.peer == peer
+            ]
+            for session_id in inbound_ids:
+                self._inbound.pop(session_id, None)
+        if outbound_removed or inbound_ids:
+            self.activity.add(
+                f"Session state with '{peer}' cleared because its identity changed", "warn"
+            )
+
     def sessions(self) -> dict[str, float]:
-        return {p: s.expires_at for p, s in list(self._outbound.items()) if not s.expired}
+        with self._state_lock:
+            return {
+                peer: session.expires_at
+                for peer, session in self._outbound.items()
+                if not session.expired
+            }
 
     # --- receiving -----------------------------------------------------------------------
 
@@ -256,6 +284,9 @@ class Messenger:
             if exc.code == "certificate_not_found":
                 raise AppError(401, "certificate_not_found", exc.message) from None
             raise
+
+        if sender not in self.config.peers:
+            raise AppError(401, "unknown_peer", "sender is not a configured identity")
 
         if handshake["sender_fingerprint"] != sender_cert.fingerprint:
             raise AppError(
@@ -307,7 +338,8 @@ class Messenger:
         }
 
     def accept_message(self, payload: dict) -> dict:
-        session = self._inbound.get(payload["session_id"])
+        with self._state_lock:
+            session = self._inbound.get(payload["session_id"])
         if session is None:
             raise AppError(409, "unknown_session", "no such session; a new handshake is required")
         if session.expired:
@@ -318,6 +350,8 @@ class Messenger:
             raise AppError(
                 401, "session_mismatch", "sender or recipient does not match the session"
             )
+        if payload["sender"] not in self.config.peers:
+            raise AppError(401, "unknown_peer", "sender is not a configured identity")
         iv = unb64(payload["iv"], "iv")
         ciphertext = unb64(payload["ciphertext"], "ciphertext")
         tag = unb64(payload["tag"], "tag")

@@ -83,6 +83,13 @@
     .fingerprint code { padding: 6px 10px; font-size: 0.875rem; background: var(--sunken); word-spacing: 0.35em; }
     .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
     .btn:hover { background: var(--sunken); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .identity-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 0 0 18px; }
+    .identity-form label { display: grid; gap: 4px; font-size: 0.875rem; font-weight: 600; }
+    .identity-form input { min-height: 36px; min-width: 220px; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; }
+    .identity-form .hint { flex-basis: 100%; color: var(--ink-3); font-size: 0.8125rem; }
+    .admin-status { flex-basis: 100%; min-height: 1.4em; color: var(--ink-2); font-size: 0.875rem; }
+    .remove-btn { color: var(--danger); }
     .copy-status { font-size: 0.875rem; color: var(--accent-strong); min-height: 1.3em; }
 
     /* identities */
@@ -147,8 +154,8 @@
   </header>
 
   <main>
-    <p class="intro">This page shows what the CA has on record: the root certificate every instance trusts, and
-      the identities it has issued certificates to. It never shows private keys or enrollment tokens.</p>
+    <p class="intro">Manage the local messaging identities here. The CA never shows private keys or enrollment
+      tokens. Choose a recipient from the dropdown on an instance's messaging page.</p>
 
     <section class="card" aria-labelledby="root-title">
       <div class="card-head">
@@ -167,11 +174,20 @@
         <h2 id="ids-title">Registered identities</h2>
         <p id="validity">Loading…</p>
       </div>
+      <form id="add-identity-form" class="identity-form">
+        <label for="new-identity">Add an identity
+          <input id="new-identity" name="identity" autocomplete="off" minlength="1" maxlength="32"
+            pattern="[a-z0-9][a-z0-9_-]{0,31}" placeholder="e.g. sara" required>
+        </label>
+        <button class="btn" id="add-identity-button" type="submit">Add identity</button>
+        <span class="hint">Use lowercase letters, numbers, hyphens, or underscores. The new instance starts automatically.</span>
+        <p class="admin-status" id="admin-status" role="status" aria-live="polite"></p>
+      </form>
       <div class="table-wrap">
         <table>
-          <caption class="visually-hidden">Registered identities and their certificates</caption>
+          <caption class="visually-hidden">Registered identities, certificates, and actions</caption>
           <thead>
-            <tr><th scope="col">Identity</th><th scope="col">Certificate</th><th scope="col">Serial</th><th scope="col">Expires</th><th scope="col">History</th></tr>
+            <tr><th scope="col">Identity</th><th scope="col">Certificate</th><th scope="col">Serial</th><th scope="col">Expires</th><th scope="col">History</th><th scope="col">Action</th></tr>
           </thead>
           <tbody id="identities"></tbody>
         </table>
@@ -305,8 +321,14 @@
       const serial = el("td"); serial.dataset.label = "Serial";
       const expires = el("td"); expires.dataset.label = "Expires";
       const history = el("td"); history.dataset.label = "History";
-      tr.append(th, state, serial, expires, history);
-      return { tr, th, state, serial, expires, history, historyLength: -1 };
+      const action = el("td"); action.dataset.label = "Action";
+      const remove = el("button", "btn remove-btn", "Remove");
+      remove.type = "button";
+      remove.dataset.remove = identity;
+      remove.setAttribute("aria-label", `Remove ${nice(identity)}`);
+      action.append(remove);
+      tr.append(th, state, serial, expires, history, action);
+      return { tr, th, state, serial, expires, history, action, historyLength: -1 };
     }
 
     function renderIdentity(row, entry) {
@@ -366,8 +388,79 @@
         if (body.children[index] !== row.tr) body.insertBefore(row.tr, body.children[index] || null);
       });
       $("identities-empty").hidden = list.length > 0;
-      if (list.length === 0) $("identities-empty").textContent = "No identities are registered. Run securemsg setup to create some.";
+      if (list.length === 0) $("identities-empty").textContent = "No identities are registered. Add one above.";
     }
+
+    let adminBusy = false;
+
+    function setAdminBusy(busy) {
+      adminBusy = busy;
+      $("add-identity-button").disabled = busy;
+      document.querySelectorAll("button[data-remove]").forEach((button) => { button.disabled = busy; });
+    }
+
+    async function adminRequest(path, options) {
+      const response = await fetch(path, {
+        ...options,
+        headers: {
+          "content-type": "application/json",
+          "x-securemsg-ui": "1",
+          ...(options.headers || {}),
+        },
+      });
+      let body = {};
+      try { body = await response.json(); } catch { /* handled by the status below */ }
+      if (!response.ok) {
+        throw new Error(body.error?.message || `Request failed (${response.status})`);
+      }
+      return body;
+    }
+
+    $("add-identity-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = $("new-identity");
+      const identity = input.value.trim();
+      if (!identity || adminBusy) return;
+      setAdminBusy(true);
+      $("admin-status").textContent = `Adding ${nice(identity)} and starting its instance…`;
+      try {
+        const result = await adminRequest("/admin/identities", {
+          method: "POST",
+          body: JSON.stringify({ identity }),
+        });
+        const link = el("a", "", `Open ${nice(identity)}'s messaging page`);
+        link.href = result.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        $("admin-status").replaceChildren(
+          document.createTextNode(`${nice(identity)} is ready. `), link,
+        );
+        input.value = "";
+        await refresh();
+      } catch (error) {
+        $("admin-status").textContent = error.message;
+      } finally {
+        setAdminBusy(false);
+      }
+    });
+
+    $("identities").addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-remove]");
+      if (!button || adminBusy) return;
+      const identity = button.dataset.remove;
+      if (!window.confirm(`Remove ${nice(identity)}? This deletes its local private key, certificate, and configuration.`)) return;
+      setAdminBusy(true);
+      $("admin-status").textContent = `Removing ${nice(identity)}…`;
+      try {
+        await adminRequest(`/admin/identities/${encodeURIComponent(identity)}`, { method: "DELETE" });
+        $("admin-status").textContent = `${nice(identity)} was removed. Open messaging pages will update their recipient lists.`;
+        await refresh();
+      } catch (error) {
+        $("admin-status").textContent = error.message;
+      } finally {
+        setAdminBusy(false);
+      }
+    });
 
     /* ---- refresh ---- */
 
