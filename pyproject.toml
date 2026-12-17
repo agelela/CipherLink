@@ -1,0 +1,46 @@
+[project]
+name = "securemsg"
+version = "1.0.0"
+description = "End-to-end encrypted messaging over HTTP with a simple PKI. University cryptography project."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168,<0.169",
+    "uvicorn>=0.58,<0.59",
+    "pydantic>=2.14,<3",
+    "httpx>=0.29,<0.30",
+    "asn1crypto>=1.5.1,<2",
+]
+
+[project.scripts]
+securemsg = "securemsg.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+    "ruff>=0.17,<0.18",
+    # Test-only independent reference. The application never imports it.
+    "cryptography>=51,<52",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["securemsg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    # Starlette's TestClient nags about httpx; harmless for this project.
+    "ignore:Using `httpx` with `starlette.testclient`:DeprecationWarning",
+    "ignore:Using `httpx` with `starlette.testclient`:starlette.exceptions.StarletteDeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

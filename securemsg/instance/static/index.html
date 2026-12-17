@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SecureMsg</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#composer-text">Skip to the message box</a>
+
+  <div id="offline-banner" class="banner" role="alert" hidden>
+    This page can't reach its SecureMsg instance. It will keep trying, and nothing you've typed is lost.
+  </div>
+
+  <header class="topbar">
+    <div class="identity">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15h-.5A2.5 2.5 0 0 1 4 12.5z"/><path d="M9 9.5h6M9 12h3.5"/></svg>
+      </span>
+      <div>
+        <p class="eyebrow">SecureMsg</p>
+        <h1 id="identity-name">Connecting…</h1>
+        <p class="endpoint" id="endpoint"></p>
+      </div>
+    </div>
+    <ul class="status-list" aria-label="Connection and certificate status">
+      <li><span class="chip" id="ca-chip" data-tone="neutral">Checking the Certificate Authority…</span></li>
+      <li><span class="chip" id="cert-chip" data-tone="neutral">Checking your certificate…</span></li>
+    </ul>
+  </header>
+
+  <main class="layout">
+    <section class="card conversation" aria-labelledby="conversation-title">
+      <div class="conv-head">
+        <div class="conv-top">
+          <div class="recipient">
+            <h2 id="conversation-title" class="visually-hidden">Conversation</h2>
+            <label for="recipient">Talking with</label>
+            <select id="recipient" disabled></select>
+          </div>
+          <p class="peer-state" id="peer-state"></p>
+          <div class="conv-actions">
+            <button type="button" class="btn" id="verify-btn" disabled>Check certificate</button>
+            <button type="button" class="btn" id="end-btn" disabled>End session</button>
+          </div>
+        </div>
+        <div class="trust" id="trust" aria-live="polite"></div>
+      </div>
+
+      <div class="conv-notices" id="conv-notices"></div>
+
+      <div class="thread-wrap">
+        <div class="thread" id="thread" role="log" aria-live="polite" aria-relevant="additions" aria-label="Messages" tabindex="0">
+          <div class="empty" id="empty">
+            <h3 id="empty-title">Loading your conversation…</h3>
+            <p id="empty-text"></p>
+          </div>
+          <ol class="messages" id="messages"></ol>
+        </div>
+        <button type="button" class="btn jump" id="jump" hidden>New messages ↓</button>
+      </div>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <div class="notice" id="send-error" data-tone="danger" role="alert" hidden></div>
+        <label for="composer-text" class="visually-hidden">Message</label>
+        <div class="composer-box">
+          <textarea id="composer-text" rows="1" maxlength="10000" placeholder="Write a message…" disabled></textarea>
+          <button type="submit" class="btn btn-primary" id="send-btn" disabled>Send</button>
+        </div>
+        <div class="composer-meta">
+          <p class="hint">Enter sends · Shift+Enter adds a new line</p>
+          <p class="send-status" id="send-status" role="status"></p>
+          <p class="hint" id="char-count" aria-hidden="true"></p>
+        </div>
+      </form>
+    </section>
+
+    <aside class="side" aria-label="Certificate and protocol details">
+      <section class="card" aria-labelledby="cert-title">
+        <h2 id="cert-title">Your certificate</h2>
+        <div class="cert-summary">
+          <p class="cert-state" id="cert-state" data-tone="neutral">Checking…</p>
+          <p class="cert-note" id="cert-note"></p>
+        </div>
+        <details class="details">
+          <summary>Certificate details</summary>
+          <dl class="facts" id="cert-facts"></dl>
+        </details>
+        <div class="card-actions">
+          <button type="button" class="btn" id="renew-btn" disabled>Renew certificate</button>
+          <p class="hint">Renewal also happens automatically at startup and before sending.</p>
+          <div class="notice" id="renew-error" data-tone="danger" role="alert" hidden></div>
+          <p class="hint" id="renew-status" role="status"></p>
+        </div>
+      </section>
+
+      <section class="card activity-card" aria-labelledby="activity-title">
+        <h2 id="activity-title">What's happening</h2>
+        <p class="hint">Each step this instance takes, oldest first. It never shows keys.</p>
+        <ol class="timeline" id="timeline" role="log" aria-label="Protocol activity" tabindex="0">
+          <li class="timeline-empty" id="timeline-empty">Waiting for the first step…</li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

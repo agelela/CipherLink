@@ -1,0 +1,20 @@
+Symmetric path (what every message costs)
+AES-128-CBC + HMAC-SHA-256 encrypt, 40-byte message  median     0.877 ms   (n=200)
+verify MAC + decrypt, 40-byte message                median     0.916 ms   (n=200)
+AES-128-CBC + HMAC-SHA-256 encrypt, 1 KiB message    median     5.432 ms   (n=50)
+SHA-256 of 1 KiB                                     median     2.462 ms   (n=100)
+AES key expansion                                    median     0.028 ms   (n=200)
+HKDF: derive session keys                            median     2.703 ms   (n=100)
+
+Public-key path (paid once per session / certificate)
+RSA-2048 key generation (single run, varies a lot)         409 ms
+RSA-OAEP encrypt (public operation)                  median     1.951 ms   (n=50)
+RSA-OAEP decrypt (private operation, CRT)            median    10.927 ms   (n=20)
+RSA sign                                             median     9.244 ms   (n=20)
+RSA verify                                           median     0.295 ms   (n=50)
+
+Certificates
+create CSR                                           median    11.036 ms   (n=20)
+verify CSR                                           median     1.200 ms   (n=50)
+issue certificate                                    median    14.321 ms   (n=20)
+fully verify a certificate (incl. trust anchor)      median     8.272 ms   (n=50)

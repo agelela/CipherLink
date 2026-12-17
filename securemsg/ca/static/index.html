@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SecureMsg Certificate Authority</title>
+  <style>
+    /*
+      The CA is served without a static-file route, so this page is self-contained.
+      The :root tokens and the chip / button / disclosure styles below are a copy of the
+      ones in securemsg/instance/static/style.css. Keep the two in step.
+    */
+    :root {
+      color-scheme: light dark;
+      --paper: #f5f1e8; --surface: #fffdf9; --sunken: #f1ece0;
+      --ink: #232629; --ink-2: #4c5156; --ink-3: #62676b;
+      --line: #e3dccd; --line-strong: #cbc2ae;
+      --accent: #2d6a55; --accent-strong: #235240; --accent-soft: #e3eee7; --on-accent: #ffffff;
+      --sent-line: #cddfd4;
+      --caution: #774b00; --caution-soft: #fbf0d3; --caution-line: #ebd29a;
+      --danger: #92301f; --danger-soft: #fae8e3; --danger-line: #edc0b4;
+      --shadow: 0 1px 2px rgba(60, 45, 20, 0.06), 0 6px 18px rgba(60, 45, 20, 0.05);
+      --radius: 14px; --radius-sm: 9px;
+      --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #171512; --surface: #211e1a; --sunken: #1b1915;
+        --ink: #efe9dd; --ink-2: #d0c9bb; --ink-3: #aaa395;
+        --line: #36322b; --line-strong: #4c463b;
+        --accent: #8cc5ac; --accent-strong: #aad8c2; --accent-soft: #25362e; --on-accent: #10241b;
+        --sent-line: #34483c;
+        --caution: #e9c56e; --caution-soft: #3a2f14; --caution-line: #5d4b20;
+        --danger: #f2ac9f; --danger-soft: #3d201b; --danger-line: #6d3529;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--font-body); }
+    h1, h2, p, dl, dd, ul { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    [hidden] { display: none !important; }
+    .visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .icon { width: 1.05em; height: 1.05em; flex: none; vertical-align: -0.15em; }
+
+    /* top bar */
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px clamp(16px, 3vw, 32px); background: var(--surface); border-bottom: 1px solid var(--line); }
+    .identity { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .mark { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+    .mark svg { width: 22px; height: 22px; }
+    .eyebrow { font-size: 0.8125rem; letter-spacing: 0.04em; color: var(--ink-3); }
+    .identity h1 { font: 600 1.5rem/1.15 var(--font-display); }
+    .status-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunken); color: var(--ink-2); font-size: 0.875rem; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+    .chip[data-tone="ok"] { background: var(--accent-soft); border-color: var(--sent-line); color: var(--accent-strong); }
+    .chip[data-tone="caution"] { background: var(--caution-soft); border-color: var(--caution-line); color: var(--caution); }
+    .chip[data-tone="danger"] { background: var(--danger-soft); border-color: var(--danger-line); color: var(--danger); }
+
+    .banner { padding: 10px clamp(16px, 3vw, 32px); background: var(--danger-soft); color: var(--danger); border-bottom: 1px solid var(--danger-line); font-size: 0.9375rem; }
+
+    /* layout */
+    main { max-width: 1080px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px) 40px; display: grid; gap: 24px; }
+    .intro { color: var(--ink-2); max-width: 46rem; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
+    .card h2 { font: 600 1.1875rem/1.3 var(--font-display); }
+    .card-head { display: grid; gap: 6px; margin-bottom: 16px; }
+    .card-head p { color: var(--ink-2); font-size: 0.9375rem; max-width: 46rem; }
+    code { font: 0.8125rem/1.5 var(--font-mono); padding: 1px 6px; border-radius: 6px; background: var(--sunken); border: 1px solid var(--line); }
+
+    /* trust anchor */
+    .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; font-size: 0.9375rem; }
+    .facts dt { color: var(--ink-3); }
+    .facts dd { overflow-wrap: anywhere; }
+    .fingerprint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .fingerprint code { padding: 6px 10px; font-size: 0.875rem; background: var(--sunken); word-spacing: 0.35em; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: var(--sunken); }
+    .copy-status { font-size: 0.875rem; color: var(--accent-strong); min-height: 1.3em; }
+
+    /* identities */
+    .table-wrap { margin: 0 -22px -22px; }
+    table { width: 100%; border-collapse: collapse; }
+    caption { text-align: left; }
+    th, td { text-align: left; padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: top; font-size: 0.9375rem; }
+    th:first-child, td:first-child { padding-left: 22px; }
+    th:last-child, td:last-child { padding-right: 22px; }
+    thead th { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.03em; color: var(--ink-3); border-top: 0; padding-top: 4px; padding-bottom: 10px; }
+    tbody th { font-weight: 600; font-size: 1rem; }
+    .mono { font: 0.8125rem/1.5 var(--font-mono); }
+    .sub { display: block; font-size: 0.8125rem; color: var(--ink-3); }
+
+    .details summary { cursor: pointer; font-weight: 600; color: var(--ink-2); width: fit-content; border-radius: 4px; }
+    .details summary:hover { color: var(--ink); }
+    .history { display: grid; gap: 8px; margin-top: 10px; }
+    .history li { font-size: 0.875rem; color: var(--ink-2); padding-left: 12px; border-left: 2px solid var(--line-strong); }
+    .history .kind { font-weight: 600; color: var(--ink); }
+    .none { color: var(--ink-3); }
+
+    .empty { padding: 22px; color: var(--ink-3); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .btn { transition: background-color 0.12s ease; }
+    }
+
+    /* small screens: each identity becomes its own block with labelled rows */
+    @media (max-width: 760px) {
+      .card { padding: 18px; }
+      .table-wrap { margin: 0 -18px -18px; }
+      table, tbody, tr, th, td { display: block; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      tr { padding: 14px 18px; border-top: 1px solid var(--line); }
+      th, td, th:first-child, td:first-child, th:last-child, td:last-child { border: 0; padding: 4px 0; }
+      td[data-label]::before { content: attr(data-label); display: block; font-size: 0.8125rem; color: var(--ink-3); }
+      .facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+      .facts dd { margin-bottom: 10px; }
+    }
+    @media (forced-colors: active) { .chip, .btn { border: 1px solid CanvasText; } }
+  </style>
+</head>
+<body>
+  <div id="offline-banner" class="banner" role="alert" hidden>
+    This page can't reach the Certificate Authority. It will keep trying.
+  </div>
+
+  <header class="topbar">
+    <div class="identity">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+      </span>
+      <div>
+        <p class="eyebrow">SecureMsg</p>
+        <h1>Certificate Authority</h1>
+      </div>
+    </div>
+    <ul class="status-list" aria-label="Authority status">
+      <li><span class="chip" id="state-chip" data-tone="neutral">Contacting the CA…</span></li>
+      <li><span class="chip" id="clock-chip" data-tone="neutral">CA time unknown</span></li>
+    </ul>
+  </header>
+
+  <main>
+    <p class="intro">This page shows what the CA has on record: the root certificate every instance trusts, and
+      the identities it has issued certificates to. It never shows private keys or enrollment tokens.</p>
+
+    <section class="card" aria-labelledby="root-title">
+      <div class="card-head">
+        <h2 id="root-title">Trust anchor</h2>
+        <p>Instances trust this root certificate because it was copied to them when the system was set up, not
+          because they fetched it from here. Compare the fingerprint below with the one printed by
+          <code>securemsg setup</code>.</p>
+      </div>
+      <dl class="facts" id="root-facts">
+        <dt>Name</dt><dd>Loading…</dd>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="ids-title">
+      <div class="card-head">
+        <h2 id="ids-title">Registered identities</h2>
+        <p id="validity">Loading…</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Registered identities and their certificates</caption>
+          <thead>
+            <tr><th scope="col">Identity</th><th scope="col">Certificate</th><th scope="col">Serial</th><th scope="col">Expires</th><th scope="col">History</th></tr>
+          </thead>
+          <tbody id="identities"></tbody>
+        </table>
+        <p class="empty" id="identities-empty">Loading…</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    // Text from the server is only ever inserted with textContent / createTextNode.
+    const $ = (id) => document.getElementById(id);
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const CIRCLE = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z";
+    const ICONS = {
+      check: { paths: [CIRCLE, "M8 12.5l3 3 5-6"] },
+      alert: { paths: ["M12 4l9 16H3z", "M12 10v4", "M12 17.2v.01"] },
+      cross: { paths: [CIRCLE, "M9 9l6 6M15 9l-6 6"] },
+      clock: { paths: [CIRCLE, "M12 7.5V12l3 2"] },
+      dotOff: { paths: ["M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"] },
+    };
+
+    function icon(name) {
+      const svg = document.createElementNS(SVG_NS, "svg");
+      for (const [k, v] of Object.entries({ class: "icon", viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" })) svg.setAttribute(k, v);
+      for (const d of ICONS[name].paths) {
+        const path = document.createElementNS(SVG_NS, "path");
+        path.setAttribute("d", d);
+        svg.append(path);
+      }
+      return svg;
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    const nice = (name) => (name ? name.charAt(0).toUpperCase() + name.slice(1) : "");
+    const when = (iso) => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "medium" });
+    const seconds = (iso) => Math.round((new Date(iso) - Date.now()) / 1000);
+
+    function span(s) {
+      const abs = Math.abs(s);
+      return abs < 90 ? abs + " s" : abs < 5400 ? Math.round(abs / 60) + " min" : abs < 172800 ? Math.round(abs / 3600) + " h" : Math.round(abs / 86400) + " days";
+    }
+    const relative = (iso) => { const s = seconds(iso); return s >= 0 ? "in " + span(s) : span(s) + " ago"; };
+
+    function lifetime(total) {
+      if (total < 120) return total + " seconds";
+      if (total < 7200) return Math.round(total / 60) + " minutes";
+      if (total < 172800) return Math.round(total / 3600) + " hours";
+      return Math.round(total / 86400) + " days";
+    }
+
+    const sigs = new Map();
+    const changed = (key, sig) => { if (sigs.get(key) === sig) return false; sigs.set(key, sig); return true; };
+
+    function setChip(chip, tone, iconName, text) {
+      if (!changed(chip.id, tone + iconName + text)) return;
+      chip.dataset.tone = tone;
+      chip.replaceChildren(icon(iconName), el("span", "", text));
+    }
+
+    const STATES = {
+      "valid": { tone: "ok", icon: "check", label: "Valid" },
+      "expired": { tone: "caution", icon: "alert", label: "Expired" },
+      "invalid": { tone: "danger", icon: "cross", label: "Not valid" },
+      "not enrolled": { tone: "neutral", icon: "dotOff", label: "Not enrolled yet" },
+    };
+
+    /* ---- trust anchor ---- */
+
+    let rootKey = "";
+    let copyTimer = null;
+
+    function renderRoot(root) {
+      const key = root.fingerprint + root.serial + root.not_after;
+      const facts = $("root-facts");
+      // The expiry's relative wording ticks, so update just that text in place.
+      if (rootKey === key) { $("root-expiry").textContent = `${when(root.not_after)} (${relative(root.not_after)})`; return; }
+      rootKey = key;
+      facts.replaceChildren();
+      const add = (term, node) => { const dd = el("dd"); dd.append(node); facts.append(el("dt", "", term), dd); };
+      add("Name", document.createTextNode(root.identity));
+      add("Serial", el("span", "mono", root.serial));
+      add("Key", document.createTextNode(`RSA-${root.key_bits}`));
+      const expiry = el("span", "", `${when(root.not_after)} (${relative(root.not_after)})`);
+      expiry.id = "root-expiry";
+      add("Valid until", expiry);
+
+      const print = el("div", "fingerprint");
+      const grouped = root.fingerprint.match(/.{1,8}/g).join(" ");
+      const code = el("code", "", grouped);
+      code.setAttribute("aria-label", "SHA-256 fingerprint " + root.fingerprint.split("").join(" "));
+      const copy = el("button", "btn", "Copy fingerprint");
+      copy.type = "button";
+      const status = el("span", "copy-status");
+      status.setAttribute("role", "status");
+      copy.addEventListener("click", async () => {
+        clearTimeout(copyTimer);
+        try {
+          await navigator.clipboard.writeText(root.fingerprint);
+          status.textContent = "Copied";
+        } catch {
+          // Clipboard access can be blocked; select the text so it can be copied by hand.
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          getSelection().removeAllRanges();
+          getSelection().addRange(range);
+          status.textContent = "Selected. Press Ctrl+C to copy.";
+        }
+        copyTimer = setTimeout(() => { status.textContent = ""; }, 4000);
+      });
+      print.append(code, copy, status);
+      add("SHA-256 fingerprint", print);
+    }
+
+    /* ---- identities ---- */
+
+    const rows = new Map(); // identity -> { tr, cells } so open <details> survive each refresh
+
+    function buildRow(identity) {
+      const tr = el("tr");
+      const th = el("th");
+      th.scope = "row";
+      const state = el("td"); state.dataset.label = "Certificate";
+      const serial = el("td"); serial.dataset.label = "Serial";
+      const expires = el("td"); expires.dataset.label = "Expires";
+      const history = el("td"); history.dataset.label = "History";
+      tr.append(th, state, serial, expires, history);
+      return { tr, th, state, serial, expires, history, historyLength: -1 };
+    }
+
+    function renderIdentity(row, entry) {
+      row.th.textContent = nice(entry.identity);
+
+      const info = STATES[entry.state] || { tone: "neutral", icon: "dotOff", label: entry.state };
+      if (changed("state:" + entry.identity, entry.state)) {
+        const chip = el("span", "chip");
+        chip.dataset.tone = info.tone;
+        chip.append(icon(info.icon), el("span", "", info.label));
+        row.state.replaceChildren(chip);
+      }
+
+      const cert = entry.certificate;
+      row.serial.replaceChildren(cert ? el("span", "mono", cert.serial.slice(0, 12) + "…") : el("span", "none", "None yet"));
+      if (cert) {
+        row.expires.replaceChildren(document.createTextNode(when(cert.not_after)), el("span", "sub", relative(cert.not_after)));
+      } else {
+        row.expires.replaceChildren(el("span", "none", "None yet"));
+      }
+
+      if (row.historyLength !== entry.history.length) {
+        row.historyLength = entry.history.length;
+        const wasOpen = Boolean(row.history.querySelector("details")?.open); // keep it open if it was
+        if (entry.history.length === 0) {
+          row.history.replaceChildren(el("span", "none", "No certificates issued"));
+        } else {
+          const details = el("details", "details");
+          details.open = wasOpen;
+          const n = entry.history.length;
+          details.append(el("summary", "", `${n} ${n === 1 ? "event" : "events"}`));
+          const list = el("ul", "history");
+          for (const h of entry.history) {
+            const li = el("li");
+            li.append(
+              el("span", "kind", nice(h.kind)),
+              document.createTextNode(` · serial ${h.serial.slice(0, 8)}… · valid until ${when(h.not_after)}`),
+            );
+            list.append(li);
+          }
+          details.append(list);
+          row.history.replaceChildren(details);
+        }
+      }
+    }
+
+    function renderIdentities(list) {
+      const body = $("identities");
+      const wanted = new Set(list.map((e) => e.identity));
+      for (const [identity, row] of rows) {
+        if (!wanted.has(identity)) { row.tr.remove(); rows.delete(identity); }
+      }
+      list.forEach((entry, index) => {
+        let row = rows.get(entry.identity);
+        if (!row) { row = buildRow(entry.identity); rows.set(entry.identity, row); }
+        renderIdentity(row, entry);
+        if (body.children[index] !== row.tr) body.insertBefore(row.tr, body.children[index] || null);
+      });
+      $("identities-empty").hidden = list.length > 0;
+      if (list.length === 0) $("identities-empty").textContent = "No identities are registered. Run securemsg setup to create some.";
+    }
+
+    /* ---- refresh ---- */
+
+    let failures = 0;
+    let refreshing = false;
+
+    async function refresh() {
+      if (refreshing) return;
+      refreshing = true;
+      try {
+        const response = await fetch("/status");
+        if (!response.ok) throw new Error("status " + response.status);
+        const s = await response.json();
+        failures = 0;
+        $("offline-banner").hidden = true;
+        setChip($("state-chip"), "ok", "check", "Online");
+        setChip($("clock-chip"), "neutral", "clock", "CA time " + new Date(s.server_time).toLocaleTimeString());
+        $("validity").textContent = `New certificates are valid for ${lifetime(s.validity_seconds)}. Each row shows what the CA currently holds for that identity.`;
+        renderRoot(s.root);
+        renderIdentities(s.identities);
+      } catch {
+        failures += 1;
+        setChip($("state-chip"), "danger", "cross", "Unreachable");
+        if (failures >= 2) $("offline-banner").hidden = false;
+        if (failures === 1 && $("identities-empty").textContent === "Loading…") {
+          $("identities-empty").textContent = "Couldn't reach the Certificate Authority yet. Trying again…";
+        }
+      } finally {
+        refreshing = false;
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+    refresh();
+    setInterval(() => { if (!document.hidden) refresh(); }, 2000);
+  </script>
+</body>
+</html>

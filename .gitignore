@@ -1,0 +1,13 @@
+# Generated keys, certificates, enrollment tokens and local state. Never commit these.
+data/
+*.key
+*.pem
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Course assignment document (not ours to republish)
+Project.pdf
