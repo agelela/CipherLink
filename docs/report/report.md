@@ -477,6 +477,16 @@ The command-line workflow and the launcher script run every instance as its own 
 
 The CA's identity-administration routes are also protected only by loopback checks and a custom header. Any program running on the same computer can add or remove identities.
 
+## 9.4 Relation to current standards
+
+Several algorithms used here were first standardised many years ago. The specifications cited for them remain the reference, but newer work affects how a production system should be built:
+
+- **Key sizes and algorithm approval.** NIST SP 800-57 Part 1 Rev. 5 [14] and SP 800-131A Rev. 2 [15] give the current guidance on security strength, and SP 800-56B Rev. 2 [16] covers key establishment with RSA, including RSA-OAEP key transport.
+- **Block cipher modes.** NIST published a draft revision of SP 800-38A in December 2026 [17], which clarifies the requirements for initialisation vectors.
+- **HMAC.** NIST has drafted SP 800-224 [18] to specify HMAC and has proposed withdrawing FIPS 198-1.
+- **Transport and messaging protocols.** TLS 1.3 [19] would hide the message headers that plain HTTP exposes, though not the timing or size of traffic. HPKE [20] is a modern construction for encrypting to a public key, and Messaging Layer Security [21] provides forward secrecy and post-compromise security for messaging, which this project does not.
+- **Post-quantum cryptography.** RSA would not resist a large quantum computer. FIPS 203 [22] specifies ML-KEM, a key-encapsulation mechanism designed for that threat.
+
 # 10. Setup Instructions
 
 ## 10.1 Common prerequisites
@@ -669,14 +679,23 @@ CipherLink implements the workflow of the specification end to end: a separate C
 1. R. Rivest, A. Shamir and L. Adleman, "A method for obtaining digital signatures and public-key cryptosystems", *Communications of the ACM* 21(2), 1978.
 2. IETF RFC 8017, *PKCS #1: RSA Cryptography Specifications Version 2.2*, 2016.
 3. M. Bellare and P. Rogaway, "Optimal asymmetric encryption", *EUROCRYPT* 1994.
-4. NIST FIPS 197, *Advanced Encryption Standard (AES)*.
+4. NIST FIPS 197, *Advanced Encryption Standard (AES)*, 2001, updated 2023.
 5. NIST SP 800-38A, *Recommendation for Block Cipher Modes of Operation*, 2001.
 6. NIST FIPS 180-4, *Secure Hash Standard*, 2015.
-7. IETF RFC 2104, *HMAC: Keyed-Hashing for Message Authentication*, 1997.
+7. IETF RFC 2104, *HMAC: Keyed-Hashing for Message Authentication*, 1997, updated by RFC 6151 (2011).
 8. IETF RFC 4231, *Identifiers and Test Vectors for HMAC-SHA-224, -256, -384, and -512*, 2005.
 9. IETF RFC 5869, *HMAC-based Extract-and-Expand Key Derivation Function (HKDF)*, 2010.
 10. H. Krawczyk, "The order of encryption and authentication for protecting communications", *CRYPTO* 2001.
-11. IETF RFC 5280, *Internet X.509 Public Key Infrastructure Certificate and CRL Profile*, 2008.
-12. IETF RFC 2986, *PKCS #10: Certification Request Syntax Specification*, 2000.
+11. IETF RFC 5280, *Internet X.509 Public Key Infrastructure Certificate and CRL Profile*, 2008, with later updates up to RFC 10007 (2026).
+12. IETF RFC 2986, *PKCS #10: Certification Request Syntax Specification*, 2000, updated by RFC 5967 (2010).
 13. IETF RFC 5652, *Cryptographic Message Syntax* (section 6.3, padding), 2009.
-14. *End-to-End Messaging Application*, official project description.
+14. NIST SP 800-57 Part 1 Rev. 5, *Recommendation for Key Management: Part 1 - General*, 2020.
+15. NIST SP 800-131A Rev. 2, *Transitioning the Use of Cryptographic Algorithms and Key Lengths*, 2019.
+16. NIST SP 800-56B Rev. 2, *Recommendation for Pair-Wise Key-Establishment Using Integer Factorization Cryptography*, 2019.
+17. NIST SP 800-38A Rev. 1 (Initial Public Draft), *Recommendation for Block Cipher Modes of Operation: Methods and Techniques*, December 2026.
+18. NIST SP 800-224 (Initial Public Draft), *Keyed-Hash Message Authentication Code (HMAC)*, 2024.
+19. IETF RFC 9846, *The Transport Layer Security (TLS) Protocol Version 1.3*, 2026.
+20. IETF RFC 9180, *Hybrid Public Key Encryption*, 2022.
+21. IETF RFC 9420, *The Messaging Layer Security (MLS) Protocol*, 2023.
+22. NIST FIPS 203, *Module-Lattice-Based Key-Encapsulation Mechanism Standard*, 2024.
+23. *End-to-End Messaging Application*, official project description.
