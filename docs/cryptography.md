@@ -1,6 +1,6 @@
 # Cryptography
 
-This document explains every algorithm implemented in `securemsg/crypto_core/`, with the
+This document explains every algorithm implemented in `cipherlink/crypto_core/`, with the
 mathematics, the decisions behind each one, and how it is tested. It is written for someone
 preparing to explain the code in a project review.
 

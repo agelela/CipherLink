@@ -4,11 +4,11 @@ import secrets
 import statistics
 import time
 
-from securemsg.crypto_core import aes, rsa
-from securemsg.crypto_core import authenticated_encryption as ae
-from securemsg.crypto_core.key_derivation import derive_session_keys
-from securemsg.crypto_core.sha256 import sha256
-from securemsg.pki import certificates as pki
+from cipherlink.crypto_core import aes, rsa
+from cipherlink.crypto_core import authenticated_encryption as ae
+from cipherlink.crypto_core.key_derivation import derive_session_keys
+from cipherlink.crypto_core.sha256 import sha256
+from cipherlink.pki import certificates as pki
 
 
 def timed(label: str, function, repeat: int) -> None:

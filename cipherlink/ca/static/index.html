@@ -3,40 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <title>SecureMsg Certificate Authority</title>
+  <meta name="color-scheme" content="dark">
+  <title>CipherLink Certificate Authority</title>
   <style>
     /*
       The CA is served without a static-file route, so this page is self-contained.
       The :root tokens and the chip / button / disclosure styles below are a copy of the
-      ones in securemsg/instance/static/style.css. Keep the two in step.
+      ones in cipherlink/instance/static/style.css. Keep the two in step.
     */
     :root {
-      color-scheme: light dark;
-      --paper: #f5f1e8; --surface: #fffdf9; --sunken: #f1ece0;
-      --ink: #232629; --ink-2: #4c5156; --ink-3: #62676b;
-      --line: #e3dccd; --line-strong: #cbc2ae;
-      --accent: #2d6a55; --accent-strong: #235240; --accent-soft: #e3eee7; --on-accent: #ffffff;
-      --sent-line: #cddfd4;
-      --caution: #774b00; --caution-soft: #fbf0d3; --caution-line: #ebd29a;
-      --danger: #92301f; --danger-soft: #fae8e3; --danger-line: #edc0b4;
-      --shadow: 0 1px 2px rgba(60, 45, 20, 0.06), 0 6px 18px rgba(60, 45, 20, 0.05);
+      color-scheme: dark;
+      --paper: #171512; --surface: #211e1a; --sunken: #1b1915;
+      --ink: #efe9dd; --ink-2: #d0c9bb; --ink-3: #aaa395;
+      --line: #36322b; --line-strong: #4c463b;
+      --accent: #8cc5ac; --accent-strong: #aad8c2; --accent-soft: #25362e; --on-accent: #10241b;
+      --sent-line: #34483c;
+      --caution: #e9c56e; --caution-soft: #3a2f14; --caution-line: #5d4b20;
+      --danger: #f2ac9f; --danger-soft: #3d201b; --danger-line: #6d3529;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
       --radius: 14px; --radius-sm: 9px;
       --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
       --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
       --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #171512; --surface: #211e1a; --sunken: #1b1915;
-        --ink: #efe9dd; --ink-2: #d0c9bb; --ink-3: #aaa395;
-        --line: #36322b; --line-strong: #4c463b;
-        --accent: #8cc5ac; --accent-strong: #aad8c2; --accent-soft: #25362e; --on-accent: #10241b;
-        --sent-line: #34483c;
-        --caution: #e9c56e; --caution-soft: #3a2f14; --caution-line: #5d4b20;
-        --danger: #f2ac9f; --danger-soft: #3d201b; --danger-line: #6d3529;
-        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
-      }
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -56,6 +44,8 @@
     .mark { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
     .mark svg { width: 22px; height: 22px; }
     .eyebrow { font-size: 0.8125rem; letter-spacing: 0.04em; color: var(--ink-3); }
+    .slogan { letter-spacing: 0; white-space: nowrap; }
+    @media (max-width: 480px) { .slogan { display: block; white-space: normal; } }
     .identity h1 { font: 600 1.5rem/1.15 var(--font-display); }
     .status-list { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -143,7 +133,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
       </span>
       <div>
-        <p class="eyebrow">SecureMsg</p>
+        <p class="eyebrow">CipherLink <span class="slogan">· Secure Communication. Verified Identity.</span></p>
         <h1>Certificate Authority</h1>
       </div>
     </div>
@@ -162,7 +152,7 @@
         <h2 id="root-title">Trust anchor</h2>
         <p>Instances trust this root certificate because it was copied to them when the system was set up, not
           because they fetched it from here. Compare the fingerprint below with the one printed by
-          <code>securemsg setup</code>.</p>
+          <code>cipherlink setup</code>.</p>
       </div>
       <dl class="facts" id="root-facts">
         <dt>Name</dt><dd>Loading…</dd>
@@ -404,7 +394,7 @@
         ...options,
         headers: {
           "content-type": "application/json",
-          "x-securemsg-ui": "1",
+          "x-cipherlink-ui": "1",
           ...(options.headers || {}),
         },
       });

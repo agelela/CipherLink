@@ -31,7 +31,7 @@ def local_admin_only(request: Request) -> None:
     client = request.client.host if request.client else None
     if client not in LOOPBACK_CLIENTS or request.url.hostname not in LOOPBACK_HOSTNAMES:
         raise AppError(403, "local_only", "identity administration is only available locally")
-    if request.headers.get("x-securemsg-ui") != "1":
+    if request.headers.get("x-cipherlink-ui") != "1":
         raise AppError(403, "local_only", "missing GUI request header")
 
 
@@ -52,7 +52,7 @@ def _start_instance_service(app: FastAPI, identity: str, port: int) -> str:
             access_log=False,
         )
     )
-    thread = threading.Thread(target=server.run, name=f"securemsg-{identity}", daemon=True)
+    thread = threading.Thread(target=server.run, name=f"cipherlink-{identity}", daemon=True)
     thread.start()
 
     url = f"http://127.0.0.1:{port}"
@@ -113,7 +113,7 @@ class RenewRequest(BaseModel):
 
 
 def create_app(ca: CertificateAuthority) -> FastAPI:
-    app = FastAPI(title="SecureMsg Certificate Authority", version="1.0.0")
+    app = FastAPI(title="CipherLink Certificate Authority", version="1.0.0")
     app.state.data_directory = ca.directory.parent
     app.state.managed_instances = {}
     app.state.identity_admin_lock = threading.Lock()

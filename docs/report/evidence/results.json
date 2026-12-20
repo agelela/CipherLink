@@ -1,17 +1,17 @@
 {
-  "setup_output": "Generating the CA key pair (RSA-2048, from scratch; this can take a few seconds) ...\n\nCA root certificate fingerprint (SHA-256): 48e62e79afa181c950b51b91446b996c67dd471aea654fe02a43046ff0402afa\nProvisioned into: data\\ahmad, data\\martin\n\nStart each of these in its own terminal:\n  uv run securemsg ca                 -> http://127.0.0.1:8000\n  uv run securemsg instance ahmad    -> http://127.0.0.1:8001\n  uv run securemsg instance martin   -> http://127.0.0.1:8002",
+  "setup_output": "Generating the CA key pair (RSA-2048, from scratch; this can take a few seconds) ...\n\nCA root certificate fingerprint (SHA-256): 1cf3639e3e47ff95e4632deb9d50d0ff76bf79857ae24d5be20102a905060b37\nProvisioned into: data\\ahmad, data\\martin\n\nStart each of these in its own terminal:\n  uv run cipherlink ca                 -> http://127.0.0.1:8000\n  uv run cipherlink instance ahmad    -> http://127.0.0.1:8001\n  uv run cipherlink instance martin   -> http://127.0.0.1:8002",
   "ca_status_after_enrollment": {
     "root": {
-      "identity": "SecureMsg Root CA",
-      "issuer": "SecureMsg Root CA",
-      "serial": "a1163b5985020c241225c729871789",
-      "not_before": "2026-12-20T09:38:48+00:00",
-      "not_after": "2036-12-17T09:39:18+00:00",
-      "fingerprint": "48e62e79afa181c950b51b91446b996c67dd471aea654fe02a43046ff0402afa",
+      "identity": "CipherLink Root CA",
+      "issuer": "CipherLink Root CA",
+      "serial": "dc6791996d41c8afe6e660551f2866",
+      "not_before": "2026-12-20T10:51:36+00:00",
+      "not_after": "2036-12-17T10:52:06+00:00",
+      "fingerprint": "1cf3639e3e47ff95e4632deb9d50d0ff76bf79857ae24d5be20102a905060b37",
       "key_bits": 2048
     },
     "validity_seconds": 75,
-    "server_time": "2026-12-20T09:39:23.407041+00:00",
+    "server_time": "2026-12-20T10:52:10.025905+00:00",
     "identities": [
       {
         "identity": "ahmad",
@@ -19,19 +19,19 @@
         "history": [
           {
             "kind": "enrollment",
-            "serial": "a6c3706b168182a6fc77f9900d7d89",
-            "fingerprint": "268b4001fc58b217518186d556ee56c0eb29b1047266564f6ab74a484de394cc",
-            "not_before": "2026-12-20T09:38:52+00:00",
-            "not_after": "2026-12-20T09:40:37+00:00"
+            "serial": "3dc468a9a3c30804e9286b643744c8",
+            "fingerprint": "bdd4c784e796f725c4ec8c43e0777d2921650af78626c92859e96e3a4342b959",
+            "not_before": "2026-12-20T10:51:39+00:00",
+            "not_after": "2026-12-20T10:53:24+00:00"
           }
         ],
         "certificate": {
           "identity": "ahmad",
-          "issuer": "SecureMsg Root CA",
-          "serial": "a6c3706b168182a6fc77f9900d7d89",
-          "not_before": "2026-12-20T09:38:52+00:00",
-          "not_after": "2026-12-20T09:40:37+00:00",
-          "fingerprint": "268b4001fc58b217518186d556ee56c0eb29b1047266564f6ab74a484de394cc",
+          "issuer": "CipherLink Root CA",
+          "serial": "3dc468a9a3c30804e9286b643744c8",
+          "not_before": "2026-12-20T10:51:39+00:00",
+          "not_after": "2026-12-20T10:53:24+00:00",
+          "fingerprint": "bdd4c784e796f725c4ec8c43e0777d2921650af78626c92859e96e3a4342b959",
           "key_bits": 2048
         }
       },
@@ -41,19 +41,19 @@
         "history": [
           {
             "kind": "enrollment",
-            "serial": "e4fa1ead3d28194050dc0e5da44413",
-            "fingerprint": "a2edbe46ddb702652db18bd83ba7d7f9e247a553d95e9c6dd5b9195b04386a3a",
-            "not_before": "2026-12-20T09:38:52+00:00",
-            "not_after": "2026-12-20T09:40:37+00:00"
+            "serial": "8ce2bc07ed864969167e08696e0dd2",
+            "fingerprint": "23b9dbdf222977ea42c2ca29d3e05b97919e606ea2fdc3db3c4fa362cdf523d7",
+            "not_before": "2026-12-20T10:51:39+00:00",
+            "not_after": "2026-12-20T10:53:24+00:00"
           }
         ],
         "certificate": {
           "identity": "martin",
-          "issuer": "SecureMsg Root CA",
-          "serial": "e4fa1ead3d28194050dc0e5da44413",
-          "not_before": "2026-12-20T09:38:52+00:00",
-          "not_after": "2026-12-20T09:40:37+00:00",
-          "fingerprint": "a2edbe46ddb702652db18bd83ba7d7f9e247a553d95e9c6dd5b9195b04386a3a",
+          "issuer": "CipherLink Root CA",
+          "serial": "8ce2bc07ed864969167e08696e0dd2",
+          "not_before": "2026-12-20T10:51:39+00:00",
+          "not_after": "2026-12-20T10:53:24+00:00",
+          "fingerprint": "23b9dbdf222977ea42c2ca29d3e05b97919e606ea2fdc3db3c4fa362cdf523d7",
           "key_bits": 2048
         }
       }
@@ -63,11 +63,11 @@
     "status": 200,
     "body": {
       "identity": "martin",
-      "issuer": "SecureMsg Root CA",
-      "serial": "e4fa1ead3d28194050dc0e5da44413",
-      "not_before": "2026-12-20T09:38:52+00:00",
-      "not_after": "2026-12-20T09:40:37+00:00",
-      "fingerprint": "a2edbe46ddb702652db18bd83ba7d7f9e247a553d95e9c6dd5b9195b04386a3a",
+      "issuer": "CipherLink Root CA",
+      "serial": "8ce2bc07ed864969167e08696e0dd2",
+      "not_before": "2026-12-20T10:51:39+00:00",
+      "not_after": "2026-12-20T10:53:24+00:00",
+      "fingerprint": "23b9dbdf222977ea42c2ca29d3e05b97919e606ea2fdc3db3c4fa362cdf523d7",
       "key_bits": 2048
     }
   },
@@ -78,16 +78,16 @@
       "direction": "sent",
       "peer": "martin",
       "text": "Hello Martin, this travelled encrypted over HTTP.",
-      "time": 1797759564.5014474,
+      "time": 1797763931.084864,
       "wire": {
         "version": 1,
-        "session_id": "d94688e1cabe5e660b3db71760276dd7",
+        "session_id": "d2ea86ca0e79f0ffd52b2c0ae1db1904",
         "sender": "ahmad",
         "recipient": "martin",
         "seq": 1,
-        "iv": "NLO3gydagyTuuzyaHnULPQ==",
-        "ciphertext": "N8Px7R1q9dPjuBZa8wcm846RUYpe/q36PqGxT439p5Mnc3xsYTyL7G018UHqsKSJS2NgZXAN0fV95SAIf0WmPw==",
-        "tag": "2+NaQYS0su0ARIHtyhrKz6ZpJ9YDyvq+lkOUFKOhF2c="
+        "iv": "jfcVcITEHVhzrqj9KPpCow==",
+        "ciphertext": "yrs75N9mffgn4N5xuD2Teh3MPPBIZKGliRfPnRry91xo3yN5lDVHHXPH+h8b9Hy644NVO21dBSD1aT/VFA5rvg==",
+        "tag": "Es9GJFoKIrUhnqlVIm4G6woLrIUwk0gGI2O5Pa4Y1Pg="
       }
     }
   },
@@ -98,16 +98,16 @@
       "direction": "sent",
       "peer": "ahmad",
       "text": "Got it Ahmad.",
-      "time": 1797759564.8582978,
+      "time": 1797763931.435231,
       "wire": {
         "version": 1,
-        "session_id": "02b96021288d542aa6d4a7a6c5e5d8f9",
+        "session_id": "40e4e8ad0c3f78accea390909fedee47",
         "sender": "martin",
         "recipient": "ahmad",
         "seq": 1,
-        "iv": "b/gYgZ190vyCEE3op0gcnQ==",
-        "ciphertext": "XmHucqgOp3C5IICAK48m6g==",
-        "tag": "pd/d0afrbhWxeg7RHeVB0vCRy+7mb9x4dYNt5C7f8O4="
+        "iv": "ww6e1/2FjgqoqoncFVtARw==",
+        "ciphertext": "YMxDEcCNWag5MLBlc9fDTg==",
+        "tag": "6f9TVBgKBGP7kHCp4Yx8WUknHT4dYpOM9vcunBtPyJE="
       }
     }
   },
@@ -188,40 +188,40 @@
     "body": {
       "error": {
         "code": "certificate_expired",
-        "message": "certificate of 'martin' rejected: certificate of 'martin' expired at 2026-12-20T09:40:37+00:00"
+        "message": "certificate of 'martin' rejected: certificate of 'martin' expired at 2026-12-20T10:53:24+00:00"
       }
     }
   },
   "expiry_activity": [
     {
       "id": 20,
-      "time": 1797759645.4162316,
+      "time": 1797764011.9660087,
       "level": "warn",
-      "text": "Local certificate of 'ahmad' expired at 2026-12-20T09:40:37+00:00: requesting renewal"
+      "text": "Local certificate of 'ahmad' expired at 2026-12-20T10:53:24+00:00: requesting renewal"
     },
     {
       "id": 21,
-      "time": 1797759645.4407089,
+      "time": 1797764011.9909284,
       "level": "info",
       "text": "Signed a renewal request with our private key"
     },
     {
       "id": 22,
-      "time": 1797759645.7234566,
+      "time": 1797764012.279249,
       "level": "ok",
-      "text": "Certificate 222406e9d9ed\u2026 verified and stored"
+      "text": "Certificate 53cc547c6571\u2026 verified and stored"
     },
     {
       "id": 23,
-      "time": 1797759645.7619996,
+      "time": 1797764012.316479,
       "level": "info",
       "text": "Requesting the certificate of 'martin' from the CA"
     },
     {
       "id": 24,
-      "time": 1797759646.0080426,
+      "time": 1797764012.529905,
       "level": "error",
-      "text": "REJECTED certificate of 'martin': certificate of 'martin' expired at 2026-12-20T09:40:37+00:00. Aborting."
+      "text": "REJECTED certificate of 'martin': certificate of 'martin' expired at 2026-12-20T10:53:24+00:00. Aborting."
     }
   ],
   "martin_renew": {
@@ -231,11 +231,11 @@
       "detail": "signed by the trusted CA",
       "certificate": {
         "identity": "martin",
-        "issuer": "SecureMsg Root CA",
-        "serial": "eb44ec9a1a22faed3284c4e94a706b",
-        "not_before": "2026-12-20T09:40:16+00:00",
-        "not_after": "2026-12-20T09:42:01+00:00",
-        "fingerprint": "92f3f53f23a69b1409edf730ec286427c6fa29f6d195f6d61af19d417c4f25f4",
+        "issuer": "CipherLink Root CA",
+        "serial": "5bae71d8411650a8352f666d843766",
+        "not_before": "2026-12-20T10:53:03+00:00",
+        "not_after": "2026-12-20T10:54:48+00:00",
+        "fingerprint": "df80660e77fccaa9ba3422fdeea79a95fd737718d9e06d0ef39f1582db6e7e15",
         "key_bits": 2048
       }
     }
@@ -247,16 +247,16 @@
       "direction": "sent",
       "peer": "martin",
       "text": "Are you still there?",
-      "time": 1797759647.482342,
+      "time": 1797764013.85,
       "wire": {
         "version": 1,
-        "session_id": "00bd792046929d991b95e40deb1e7bd5",
+        "session_id": "7da8fb192ff25b6050a220a02880b92e",
         "sender": "ahmad",
         "recipient": "martin",
         "seq": 1,
-        "iv": "QEKSourZQQE8plF8tDm7VQ==",
-        "ciphertext": "fNVlj1ILytnppv/pGdjHcsggkqS3VUyW6mj8xYWa3mc=",
-        "tag": "FLEjQrK/PB0XZ+Ouc7xkeXhjrUYlHi0/55u8n+flTBg="
+        "iv": "DRHrJVn7bc2NEATSUFzpgA==",
+        "ciphertext": "4f6BB/2OVw3d1UbFQELWR7yJ3bgKQC/0VjeQp7wFbSo=",
+        "tag": "Q04W+eOUQNmZmYHQw0RTvzBHhNTA+KU1kfHcU8ihMVg="
       }
     }
   },
@@ -271,16 +271,16 @@
   },
   "ca_status_after_renewal": {
     "root": {
-      "identity": "SecureMsg Root CA",
-      "issuer": "SecureMsg Root CA",
-      "serial": "a1163b5985020c241225c729871789",
-      "not_before": "2026-12-20T09:38:48+00:00",
-      "not_after": "2036-12-17T09:39:18+00:00",
-      "fingerprint": "48e62e79afa181c950b51b91446b996c67dd471aea654fe02a43046ff0402afa",
+      "identity": "CipherLink Root CA",
+      "issuer": "CipherLink Root CA",
+      "serial": "dc6791996d41c8afe6e660551f2866",
+      "not_before": "2026-12-20T10:51:36+00:00",
+      "not_after": "2036-12-17T10:52:06+00:00",
+      "fingerprint": "1cf3639e3e47ff95e4632deb9d50d0ff76bf79857ae24d5be20102a905060b37",
       "key_bits": 2048
     },
     "validity_seconds": 75,
-    "server_time": "2026-12-20T09:40:47.494827+00:00",
+    "server_time": "2026-12-20T10:53:33.882562+00:00",
     "identities": [
       {
         "identity": "ahmad",
@@ -288,26 +288,26 @@
         "history": [
           {
             "kind": "enrollment",
-            "serial": "a6c3706b168182a6fc77f9900d7d89",
-            "fingerprint": "268b4001fc58b217518186d556ee56c0eb29b1047266564f6ab74a484de394cc",
-            "not_before": "2026-12-20T09:38:52+00:00",
-            "not_after": "2026-12-20T09:40:37+00:00"
+            "serial": "3dc468a9a3c30804e9286b643744c8",
+            "fingerprint": "bdd4c784e796f725c4ec8c43e0777d2921650af78626c92859e96e3a4342b959",
+            "not_before": "2026-12-20T10:51:39+00:00",
+            "not_after": "2026-12-20T10:53:24+00:00"
           },
           {
             "kind": "renewal",
-            "serial": "222406e9d9edaf5de6120127c9640c",
-            "fingerprint": "d2cfc6bedde4f701e69e80528a7252b6beb31171ed81126b7609a15b5d07000e",
-            "not_before": "2026-12-20T09:40:15+00:00",
-            "not_after": "2026-12-20T09:42:00+00:00"
+            "serial": "53cc547c657197ba97ed1a7ce6d83d",
+            "fingerprint": "5e702e6600e909d2a1a24549c33ea63f016c6681f7b16cd1ce0fc0891dd3b83d",
+            "not_before": "2026-12-20T10:53:02+00:00",
+            "not_after": "2026-12-20T10:54:47+00:00"
           }
         ],
         "certificate": {
           "identity": "ahmad",
-          "issuer": "SecureMsg Root CA",
-          "serial": "222406e9d9edaf5de6120127c9640c",
-          "not_before": "2026-12-20T09:40:15+00:00",
-          "not_after": "2026-12-20T09:42:00+00:00",
-          "fingerprint": "d2cfc6bedde4f701e69e80528a7252b6beb31171ed81126b7609a15b5d07000e",
+          "issuer": "CipherLink Root CA",
+          "serial": "53cc547c657197ba97ed1a7ce6d83d",
+          "not_before": "2026-12-20T10:53:02+00:00",
+          "not_after": "2026-12-20T10:54:47+00:00",
+          "fingerprint": "5e702e6600e909d2a1a24549c33ea63f016c6681f7b16cd1ce0fc0891dd3b83d",
           "key_bits": 2048
         }
       },
@@ -317,32 +317,32 @@
         "history": [
           {
             "kind": "enrollment",
-            "serial": "e4fa1ead3d28194050dc0e5da44413",
-            "fingerprint": "a2edbe46ddb702652db18bd83ba7d7f9e247a553d95e9c6dd5b9195b04386a3a",
-            "not_before": "2026-12-20T09:38:52+00:00",
-            "not_after": "2026-12-20T09:40:37+00:00"
+            "serial": "8ce2bc07ed864969167e08696e0dd2",
+            "fingerprint": "23b9dbdf222977ea42c2ca29d3e05b97919e606ea2fdc3db3c4fa362cdf523d7",
+            "not_before": "2026-12-20T10:51:39+00:00",
+            "not_after": "2026-12-20T10:53:24+00:00"
           },
           {
             "kind": "renewal",
-            "serial": "eb44ec9a1a22faed3284c4e94a706b",
-            "fingerprint": "92f3f53f23a69b1409edf730ec286427c6fa29f6d195f6d61af19d417c4f25f4",
-            "not_before": "2026-12-20T09:40:16+00:00",
-            "not_after": "2026-12-20T09:42:01+00:00"
+            "serial": "5bae71d8411650a8352f666d843766",
+            "fingerprint": "df80660e77fccaa9ba3422fdeea79a95fd737718d9e06d0ef39f1582db6e7e15",
+            "not_before": "2026-12-20T10:53:03+00:00",
+            "not_after": "2026-12-20T10:54:48+00:00"
           }
         ],
         "certificate": {
           "identity": "martin",
-          "issuer": "SecureMsg Root CA",
-          "serial": "eb44ec9a1a22faed3284c4e94a706b",
-          "not_before": "2026-12-20T09:40:16+00:00",
-          "not_after": "2026-12-20T09:42:01+00:00",
-          "fingerprint": "92f3f53f23a69b1409edf730ec286427c6fa29f6d195f6d61af19d417c4f25f4",
+          "issuer": "CipherLink Root CA",
+          "serial": "5bae71d8411650a8352f666d843766",
+          "not_before": "2026-12-20T10:53:03+00:00",
+          "not_after": "2026-12-20T10:54:48+00:00",
+          "fingerprint": "df80660e77fccaa9ba3422fdeea79a95fd737718d9e06d0ef39f1582db6e7e15",
           "key_bits": 2048
         }
       }
     ]
   },
-  "tamper_cli": "The CA's stored certificate for 'martin' now has an altered signature.\nUndo with: uv run securemsg demo restore martin",
+  "tamper_cli": "The CA's stored certificate for 'martin' now has an altered signature.\nUndo with: uv run cipherlink demo restore martin",
   "tampered_verify": {
     "status": 403,
     "body": {
@@ -366,11 +366,11 @@
     "status": 200,
     "body": {
       "identity": "martin",
-      "issuer": "SecureMsg Root CA",
-      "serial": "1564ca294a7aafb1b88f6b30bd38e2",
-      "not_before": "2026-12-20T09:40:19+00:00",
-      "not_after": "2026-12-20T10:40:49+00:00",
-      "fingerprint": "7392e77eea27d777487203bfce16a391af179c054ac857c11b8493160563027d",
+      "issuer": "CipherLink Root CA",
+      "serial": "f517f4cbfcc23097be65bd066b632d",
+      "not_before": "2026-12-20T10:53:05+00:00",
+      "not_after": "2026-12-20T11:53:35+00:00",
+      "fingerprint": "70abf07fd9473c72d7f4ae9a36560e018995d236353f63f837a74cde75162463",
       "key_bits": 2048
     }
   },
@@ -381,16 +381,16 @@
       "direction": "sent",
       "peer": "martin",
       "text": "Still works on the open session.",
-      "time": 1797759653.5440311,
+      "time": 1797764019.6814332,
       "wire": {
         "version": 1,
-        "session_id": "0c119a98ce55232a46378601cfe8bf87",
+        "session_id": "f763f8f026f2fd0ec1f596b8cf9dc8bb",
         "sender": "ahmad",
         "recipient": "martin",
         "seq": 2,
-        "iv": "StQX8iVeMBR61tY23sen2w==",
-        "ciphertext": "NyXY6KsahyLwxtWoQ3yEpeZKdBLF9HCXmiHQlbtR0nfX6kC3omkwuCWvtZxcMjF9",
-        "tag": "0UjMuExDeI99i7k171oLs8dgxaMhiKRfMceiQSZfXxY="
+        "iv": "i58/5UiFyCNbVK9Swl/HmQ==",
+        "ciphertext": "5XzID+r+jENrQLZjZukC+fG7Egrs15Yq472hiQS50da9NcNolt+RL3mA+cDjeDVd",
+        "tag": "eOLqst/oi+tFMbLVNRqJF/ik4V4wCPCDFG/lamHtm4c="
       }
     }
   },
@@ -414,16 +414,16 @@
       "direction": "sent",
       "peer": "martin",
       "text": "The CA is back.",
-      "time": 1797759658.9924974,
+      "time": 1797764025.0714366,
       "wire": {
         "version": 1,
-        "session_id": "f8a7957eb7b615d8e9e954797d03086d",
+        "session_id": "f66ee9ae488ed3422c51a028def658b7",
         "sender": "ahmad",
         "recipient": "martin",
         "seq": 1,
-        "iv": "1IlM3FnXzdVkU92vRp6CCg==",
-        "ciphertext": "+O38s/3KH4Iowv8ODbRO8Q==",
-        "tag": "vwhpKEYxSMqgM7AYz6QeUbq5TbGB3mUfd4hhAczCQqk="
+        "iv": "3+3mgLWAYb8zTeJHFzIUQQ==",
+        "ciphertext": "YepghP3HutLVPAGhutbNQA==",
+        "tag": "Dq8CAYb5E5xXAxDYgl2POE6TNNuk3nUdY7UzqWlnQno="
       }
     }
   },
@@ -443,16 +443,16 @@
       "direction": "sent",
       "peer": "martin",
       "text": "Welcome back, Martin.",
-      "time": 1797759665.2521825,
+      "time": 1797764030.6526604,
       "wire": {
         "version": 1,
-        "session_id": "6ef9bacfbfd9e06bc7f531306d344724",
+        "session_id": "dfbad9cec5ee8271608243c53c97bcf4",
         "sender": "ahmad",
         "recipient": "martin",
         "seq": 1,
-        "iv": "9zycMBG+qZbwce4FBGFSbw==",
-        "ciphertext": "UZqul7cdCNzorddhImRXOezP/Hf8DPvxJoUoNDx33y0=",
-        "tag": "277EpXdkIuYe6+ZOjwvvpKMJitAu5NirOMPlOEnqb2A="
+        "iv": "MtwnrfYR1t0H9uWyL7eBmg==",
+        "ciphertext": "wm5E22ffZC4m8FprBIQpJy7TEe/8Z2yPBIiXO9XASHI=",
+        "tag": "hMujrglP3q+Eq6CliwIBFI/1uFEqoPZu15ffQXfbe7c="
       }
     }
   },
@@ -484,16 +484,16 @@
       "direction": "sent",
       "peer": "sara",
       "text": "Hi Sara.",
-      "time": 1797759667.8000882,
+      "time": 1797764032.8520257,
       "wire": {
         "version": 1,
-        "session_id": "ebe2b48c67fb614f0f44f943b9c0eb86",
+        "session_id": "fa5be1c71656e041fd902654211e7755",
         "sender": "ahmad",
         "recipient": "sara",
         "seq": 1,
-        "iv": "KzcBByiE27gROuhdg54YUg==",
-        "ciphertext": "GaepWuI98aO43CXJB+4D3Q==",
-        "tag": "Wl+BCBrpsw7qQDFcYOUjL+IElm5eDpnRhfghbauRod0="
+        "iv": "+lBD0Zdl1GHmFSM6Zb50HQ==",
+        "ciphertext": "74LdHRD7dcjUVnt/WgUT2g==",
+        "tag": "2mySVFO25y2x9YEdevFKVPd7akJv1CeVw+YHuW7OD+k="
       }
     }
   },

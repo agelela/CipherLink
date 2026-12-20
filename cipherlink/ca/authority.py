@@ -13,7 +13,7 @@ from ..crypto_core.sha256 import sha256
 from ..errors import AppError
 from ..pki import certificates as pki
 
-log = logging.getLogger("securemsg.ca")
+log = logging.getLogger("cipherlink.ca")
 
 DEFAULT_VALIDITY_SECONDS = 24 * 3600
 RENEWAL_MAX_CLOCK_DIFFERENCE = 120  # seconds
@@ -24,13 +24,13 @@ def enrollment_proof(token: str, csr: str) -> str:
 
     The token itself never travels over the network.
     """
-    return hmac_sha256(token.encode(), b"securemsg-enroll-v1\n" + csr.encode()).hex()
+    return hmac_sha256(token.encode(), b"cipherlink-enroll-v1\n" + csr.encode()).hex()
 
 
 def renewal_message(timestamp: int, certificate: str, csr: str) -> bytes:
     """The bytes an instance signs with its existing private key to request a renewal."""
     digest = sha256(certificate.encode()).hex()
-    return f"securemsg-renew-v1\n{timestamp}\n{digest}\n{csr}".encode()
+    return f"cipherlink-renew-v1\n{timestamp}\n{digest}\n{csr}".encode()
 
 
 class CertificateAuthority:
@@ -47,7 +47,9 @@ class CertificateAuthority:
         self._lock = threading.Lock()
 
     @classmethod
-    def initialize(cls, directory: Path, name: str = "SecureMsg Root CA") -> "CertificateAuthority":
+    def initialize(
+        cls, directory: Path, name: str = "CipherLink Root CA"
+    ) -> "CertificateAuthority":
         """Generate the CA key pair and self-signed root certificate. Refuses to overwrite."""
         directory = Path(directory)
         if (directory / "ca.key").exists():

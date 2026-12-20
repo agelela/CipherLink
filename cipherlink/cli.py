@@ -12,7 +12,7 @@ from .identity_admin import add_identity, remove_identity
 from .pki import certificates as pki
 
 DEFAULT_DATA = Path("data")
-MARKER = ".securemsg-data"  # lets `setup --force` refuse to delete a folder it did not create
+MARKER = ".cipherlink-data"  # lets `setup --force` refuse to delete a folder it did not create
 
 
 def cmd_setup(args) -> int:
@@ -26,7 +26,7 @@ def cmd_setup(args) -> int:
             return 1
         shutil.rmtree(data)
     data.mkdir(parents=True, exist_ok=True)
-    (data / MARKER).write_text("created by `securemsg setup`\n")
+    (data / MARKER).write_text("created by `cipherlink setup`\n")
 
     print("Generating the CA key pair (RSA-2048, from scratch; this can take a few seconds) ...")
     ca = CertificateAuthority.initialize(data / "ca")
@@ -57,9 +57,9 @@ def cmd_setup(args) -> int:
     print(f"\nCA root certificate fingerprint (SHA-256): {root_info.fingerprint}")
     print(f"Provisioned into: {', '.join(str(data / n) for n in names)}\n")
     print("Start each of these in its own terminal:")
-    print(f"  uv run securemsg ca                 -> http://127.0.0.1:{args.ca_port}")
+    print(f"  uv run cipherlink ca                 -> http://127.0.0.1:{args.ca_port}")
     for name in names:
-        print(f"  uv run securemsg instance {name:<8} -> http://127.0.0.1:{ports[name]}")
+        print(f"  uv run cipherlink instance {name:<8} -> http://127.0.0.1:{ports[name]}")
     return 0
 
 
@@ -94,7 +94,7 @@ def cmd_ca(args) -> int:
 
     directory = Path(args.data) / "ca"
     if not (directory / "ca.key").exists():
-        print("No CA found. Run `securemsg setup` first.")
+        print("No CA found. Run `cipherlink setup` first.")
         return 1
     ca = CertificateAuthority(directory, validity_seconds=args.validity)
     config = storage.read_json(directory / "config.json")
@@ -108,7 +108,7 @@ def cmd_instance(args) -> int:
 
     directory = Path(args.data) / args.name
     if not (directory / "config.json").exists():
-        print(f"No instance '{args.name}'. Run `securemsg setup` first.")
+        print(f"No instance '{args.name}'. Run `cipherlink setup` first.")
         return 1
     config = Config.load(directory / "config.json")
     return _serve(create_app(directory), config.host, config.port)
@@ -143,7 +143,7 @@ def cmd_demo(args) -> int:
         storage.write_json(backup, {"certificate": record["certificate"]})
         record["certificate"] = corrupt_signature(record["certificate"])
         print(f"The CA's stored certificate for '{args.name}' now has an altered signature.")
-        print(f"Undo with: uv run securemsg demo restore {args.name}")
+        print(f"Undo with: uv run cipherlink demo restore {args.name}")
     else:
         if not backup.exists():
             print("Nothing to restore.")
@@ -159,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
-    parser = argparse.ArgumentParser(prog="securemsg", description=__doc__)
+    parser = argparse.ArgumentParser(prog="cipherlink", description=__doc__)
     parser.add_argument("--data", default=str(DEFAULT_DATA), help="data folder (default: ./data)")
     sub = parser.add_subparsers(dest="command", required=True)
 

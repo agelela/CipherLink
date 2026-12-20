@@ -1,10 +1,11 @@
-"""Build output/pdf/SecureMsg-Report.pdf from report.md, the captured evidence and screenshots.
+"""Build output/pdf/CipherLink-Report.pdf from report.md, the captured evidence and screenshots.
 
 Run from the project folder:  uv run --with reportlab python docs/report/build_report.py
 """
 
 import json
 import re
+import sys
 from pathlib import Path
 
 from reportlab.graphics.shapes import Drawing, Line, Polygon, Rect, String
@@ -31,14 +32,22 @@ from reportlab.platypus import (
 )
 from reportlab.platypus.tableofcontents import TableOfContents
 
-AUTHOR = "Ahmad"
-DATE = "20 December 2026"
-
 HERE = Path(__file__).parent
 ROOT = HERE.parent.parent
 EVIDENCE = HERE / "evidence"
-OUT = ROOT / "output" / "pdf" / "SecureMsg-Report.pdf"
+OUT = ROOT / "output" / "pdf" / "CipherLink-Report.pdf"
 FONTS = Path("C:/Windows/Fonts")
+
+# Names and student IDs stay on the author's computer: the file is git-ignored. When it
+# exists, the copy built for submission lists them; the public copy never does.
+AUTHORS_FILE = HERE / "authors.local.txt"
+AUTHORS = (
+    [line.split("; ") for line in AUTHORS_FILE.read_text(encoding="utf-8").splitlines() if line]
+    if AUTHORS_FILE.exists() and "--public" not in sys.argv
+    else []
+)
+if AUTHORS:
+    OUT = OUT.with_name("CipherLink-Report-submission.pdf")
 
 for name, file in [
     ("Body", "arial.ttf"),
@@ -392,7 +401,7 @@ def footer(canvas, doc):
     width = canvas._pagesize[0]
     canvas.setFont("Body", 8)
     canvas.setFillColor(GREY)
-    canvas.drawString(20 * mm, 10 * mm, "SecureMsg: End-to-End Messaging Application")
+    canvas.drawString(20 * mm, 10 * mm, "CipherLink: End-to-End Messaging Application")
     canvas.drawRightString(width - 20 * mm, 10 * mm, str(doc.page))
 
 
@@ -403,15 +412,29 @@ def cover():
     )
     return [
         Spacer(1, 55 * mm),
-        Paragraph("End-to-End Messaging Application", title),
-        Spacer(1, 6 * mm),
+        Paragraph("CipherLink", title),
+        Spacer(1, 4 * mm),
+        Paragraph("<b>Secure Communication. Verified Identity.</b>", centre),
+        Spacer(1, 10 * mm),
+        Paragraph("End-to-End Messaging Application", centre),
+        Spacer(1, 2 * mm),
         Paragraph(
             "Secure Messaging with Certificate-Based Authentication Using a Simple PKI", centre
         ),
         Spacer(1, 18 * mm),
-        Paragraph("Project documentation: <b>SecureMsg</b>", centre),
-        Spacer(1, 50 * mm),
-        Paragraph(f"Prepared by: {AUTHOR}<br/>Cryptography project<br/>{DATE}", centre),
+        *(
+            [
+                Spacer(1, 36 * mm),
+                Paragraph("Prepared by", centre),
+                Spacer(1, 3 * mm),
+                Table(
+                    [[Paragraph(name, body), Paragraph(number, body)] for name, number in AUTHORS],
+                    colWidths=[62 * mm, 30 * mm],
+                ),
+            ]
+            if AUTHORS
+            else []
+        ),
         PageBreak(),
     ]
 
@@ -520,8 +543,8 @@ def main():
     doc = Report(
         str(OUT),
         pagesize=A4,
-        title="SecureMsg: End-to-End Messaging Application",
-        author=AUTHOR,
+        title="CipherLink: End-to-End Messaging Application",
+        author=", ".join(name for name, _ in AUTHORS) or "CipherLink",
     )
     wide = landscape(A4)
     doc.addPageTemplates(

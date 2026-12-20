@@ -7,12 +7,12 @@ them. Each one describes what the code does, and names the function responsible.
 
 ```mermaid
 flowchart LR
-  subgraph CA["Certificate Authority process (securemsg.ca)"]
+  subgraph CA["Certificate Authority process (cipherlink.ca)"]
     CAapp["app.py<br/>HTTP API + status page"] --> Auth["authority.py<br/>registry, enroll, renew, retrieve"]
     Auth --> PKI1["pki.certificates<br/>issue / verify X.509 + CSR"]
     Auth --> Core1["crypto_core<br/>RSA, SHA-256, HMAC"]
   end
-  subgraph INST["Instance process (securemsg.instance), one per identity"]
+  subgraph INST["Instance process (cipherlink.instance), one per identity"]
     IApp["app.py<br/>peer routes + GUI API"] --> Msg["messaging.py<br/>handshake, sessions,<br/>encrypt / decrypt"]
     IApp --> Ident["identity.py<br/>key, certificate lifecycle,<br/>peer certificate checks"]
     Msg --> Ident
@@ -37,9 +37,9 @@ the URLs in `config.json` would change).
 ```mermaid
 flowchart TB
   subgraph PC["One computer (demo)"]
-    P1["uv run securemsg ca<br/>127.0.0.1:8000"]
-    P2["uv run securemsg instance ahmad<br/>127.0.0.1:8001"]
-    P3["uv run securemsg instance martin<br/>127.0.0.1:8002"]
+    P1["uv run cipherlink ca<br/>127.0.0.1:8000"]
+    P2["uv run cipherlink instance ahmad<br/>127.0.0.1:8001"]
+    P3["uv run cipherlink instance martin<br/>127.0.0.1:8002"]
     B1["browser tab<br/>localhost:8001"] --> P2
     B2["browser tab<br/>localhost:8002"] --> P3
     B3["browser tab<br/>localhost:8000 (CA status)"] --> P1
@@ -64,7 +64,7 @@ sequenceDiagram
   Note over I,C: Before this: setup copied the CA root certificate to ahmad (out of band)<br/>and registered "ahmad" with a one-time token known to both
   I->>I: generate RSA-2048 key pair [Identity.key]; private key stays on disk locally
   I->>I: build CSR(identity, public key), signed with private key [create_csr]
-  I->>I: proof = HMAC-SHA256(token, "securemsg-enroll-v1" + CSR) [enrollment_proof]
+  I->>I: proof = HMAC-SHA256(token, "cipherlink-enroll-v1" + CSR) [enrollment_proof]
   I->>C: POST /enroll {csr, proof}   (no private key, no token)
   C->>C: verify CSR signature = proof of possession [verify_csr]
   C->>C: identity registered? proof matches token? (same 403 for both failures)

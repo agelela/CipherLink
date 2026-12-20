@@ -13,13 +13,13 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from securemsg import storage
-from securemsg.ca.app import create_app as create_ca_app
-from securemsg.ca.authority import CertificateAuthority
-from securemsg.crypto_core import rsa
-from securemsg.instance.app import create_app as create_instance_app
-from securemsg.instance.messaging import handshake_signed_bytes
-from securemsg.pki import certificates as pki
+from cipherlink import storage
+from cipherlink.ca.app import create_app as create_ca_app
+from cipherlink.ca.authority import CertificateAuthority
+from cipherlink.crypto_core import rsa
+from cipherlink.instance.app import create_app as create_instance_app
+from cipherlink.instance.messaging import handshake_signed_bytes
+from cipherlink.pki import certificates as pki
 
 
 class FakeNetwork:
@@ -615,7 +615,7 @@ def test_ui_send(world, ui):
     response = ui.post(
         "/ui/api/send",
         json={"recipient": "martin", "text": "from the GUI"},
-        headers={"x-securemsg-ui": "1"},
+        headers={"x-cipherlink-ui": "1"},
     )
     assert response.status_code == 201 and world.inbox("martin") == ["from the GUI"]
 

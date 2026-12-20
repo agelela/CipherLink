@@ -1,6 +1,6 @@
 """The complete system as real processes: one CA and two instances, talking over real HTTP.
 
-Nothing is mocked or simulated. Each service is a separate `python -m securemsg ...` process.
+Nothing is mocked or simulated. Each service is a separate `python -m cipherlink ...` process.
 """
 
 import json
@@ -13,7 +13,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-UI = {"x-securemsg-ui": "1"}
+UI = {"x-cipherlink-ui": "1"}
 
 
 def free_ports(count: int) -> int:
@@ -50,7 +50,7 @@ class System:
 
     def cli(self, *args) -> subprocess.CompletedProcess:
         return subprocess.run(
-            [sys.executable, "-m", "securemsg", "--data", str(self.data), *args],
+            [sys.executable, "-m", "cipherlink", "--data", str(self.data), *args],
             capture_output=True, text=True, timeout=120, check=False,
         )  # fmt: skip
 
@@ -61,7 +61,7 @@ class System:
         args = ["ca", "--validity", str(self.validity)] if name == "ca" else ["instance", name]
         log = open(self.logs / f"{name}.log", "ab")
         self.procs[name] = subprocess.Popen(
-            [sys.executable, "-m", "securemsg", "--data", str(self.data), *args],
+            [sys.executable, "-m", "cipherlink", "--data", str(self.data), *args],
             stdout=log, stderr=subprocess.STDOUT,
         )  # fmt: skip
         self.wait_healthy(name)
@@ -166,7 +166,7 @@ def test_ca_status_page_and_api(system):
         "martin": "valid",
     }
     assert (
-        "<title>SecureMsg Certificate Authority</title>"
+        "<title>CipherLink Certificate Authority</title>"
         in system.http.get(system.url("ca") + "/").text
     )
 
@@ -214,7 +214,7 @@ def test_malformed_requests_over_real_http(system):
 
 def test_gui_is_served_and_local_only(system):
     page = system.http.get(system.url("ahmad") + "/")
-    assert page.status_code == 200 and "SecureMsg" in page.text
+    assert page.status_code == 200 and "CipherLink" in page.text
     assert system.http.get(system.url("ahmad") + "/static/app.js").status_code == 200
     # A request that names a different host (DNS rebinding) must be refused.
     refused = system.http.get(system.url("ahmad") + "/ui/api/state", headers={"host": "evil.test"})

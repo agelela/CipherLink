@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $projectRoot = $PSScriptRoot
 $dataDirectory = Join-Path $projectRoot 'data'
-$dataMarker = Join-Path $dataDirectory '.securemsg-data'
+$dataMarker = Join-Path $dataDirectory '.cipherlink-data'
 $uvCommand = Get-Command uv -ErrorAction SilentlyContinue
 
 if (-not $uvCommand) {
@@ -162,7 +162,7 @@ try {
 
     if ($Reset) {
         Write-Host 'Resetting the generated demo data...'
-        Invoke-Uv -Arguments @('run', 'securemsg', 'setup', '--force')
+        Invoke-Uv -Arguments @('run', 'cipherlink', 'setup', '--force')
     }
     elseif (-not (Test-Path -LiteralPath $dataMarker)) {
         $existingData = $false
@@ -170,11 +170,11 @@ try {
             $existingData = [bool](Get-ChildItem -LiteralPath $dataDirectory -Force | Select-Object -First 1)
         }
         if ($existingData) {
-            throw "'$dataDirectory' exists but is not marked as SecureMsg data. Move it aside or inspect it before setup. Use -Reset only for data created by this project."
+            throw "'$dataDirectory' exists but is not marked as CipherLink data. Move it aside or inspect it before setup. Use -Reset only for data created by this project."
         }
 
         Write-Host 'Creating the CA and Ahmad/Martin identities...'
-        Invoke-Uv -Arguments @('run', 'securemsg', 'setup')
+        Invoke-Uv -Arguments @('run', 'cipherlink', 'setup')
     }
 
     $caKeyPath = Join-Path $dataDirectory 'ca\ca.key'
@@ -208,11 +208,11 @@ try {
 
     foreach ($name in $RemoveIdentities) {
         Write-Host "Removing identity '$name' and its local key material..."
-        Invoke-Uv -Arguments @('run', 'securemsg', 'identity', 'remove', $name)
+        Invoke-Uv -Arguments @('run', 'cipherlink', 'identity', 'remove', $name)
     }
     foreach ($name in $AddIdentities) {
         Write-Host "Adding identity '$name'..."
-        Invoke-Uv -Arguments @('run', 'securemsg', 'identity', 'add', $name)
+        Invoke-Uv -Arguments @('run', 'cipherlink', 'identity', 'add', $name)
     }
 
     $caConfig = Get-Content -LiteralPath (Join-Path $dataDirectory 'ca\config.json') -Raw | ConvertFrom-Json
@@ -223,7 +223,7 @@ try {
     Write-Host 'Starting the Certificate Authority and all messaging instances...'
     Start-ServiceProcess `
         -Name 'ca' `
-        -Arguments @('run', 'securemsg', 'ca') `
+        -Arguments @('run', 'cipherlink', 'ca') `
         -HealthUrl "$caPageUrl/health" `
         -LogDirectory $logDirectory
 
@@ -243,13 +243,13 @@ try {
     foreach ($instance in $instances) {
         Start-ServiceProcess `
             -Name $instance.Name `
-            -Arguments @('run', 'securemsg', 'instance', $instance.Name) `
+            -Arguments @('run', 'cipherlink', 'instance', $instance.Name) `
             -HealthUrl "http://127.0.0.1:$($instance.Port)/health" `
             -LogDirectory $logDirectory
     }
 
     Write-Host ''
-    Write-Host 'The SecureMsg demo is ready:'
+    Write-Host 'The CipherLink demo is ready:'
     Write-Host "  CA status:  $caPageUrl"
     Write-Host "  Service logs: $logDirectory"
 
@@ -314,18 +314,18 @@ finally {
             }
             else {
                 $remainingDescription = @($remainingRoots | ForEach-Object { "$($_.Name) (PID $($_.ProcessId))" }) -join ', '
-                Write-Warning "Some SecureMsg service processes are still running: $remainingDescription"
+                Write-Warning "Some CipherLink service processes are still running: $remainingDescription"
             }
         }
         elseif ($remaining.Count -eq 0 -and $remainingRoots.Count -eq 0) {
             if ($services.Count -gt 0) {
-                Write-Host 'Stopped all SecureMsg service processes started by this script.'
+                Write-Host 'Stopped all CipherLink service processes started by this script.'
             }
         }
         else {
             $stillRunning = @($remaining) + @($remainingRoots)
             $remainingDescription = @($stillRunning | ForEach-Object { "$($_.Name) (PID $($_.ProcessId))" } | Select-Object -Unique) -join ', '
-            Write-Warning "Some SecureMsg service processes are still running: $remainingDescription"
+            Write-Warning "Some CipherLink service processes are still running: $remainingDescription"
         }
     }
     finally {

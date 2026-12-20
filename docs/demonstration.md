@@ -13,7 +13,7 @@ uv sync
 ```
 
 ```powershell
-uv run securemsg setup --force
+uv run cipherlink setup --force
 ```
 
 Note the root certificate fingerprint it prints. Do **not** start the services yet.
@@ -21,7 +21,7 @@ Note the root certificate fingerprint it prints. Do **not** start the services y
 ## 1. The CA starts
 
 ```powershell
-uv run securemsg ca --validity 120
+uv run cipherlink ca --validity 120
 ```
 
 Open <http://127.0.0.1:8000>.
@@ -33,7 +33,7 @@ already has a copy of this root certificate, put there by `setup`. They will nev
 ## 2. Instance A starts, enrolls and gets its certificate
 
 ```powershell
-uv run securemsg instance ahmad
+uv run cipherlink instance ahmad
 ```
 
 Open <http://127.0.0.1:8001>.
@@ -47,7 +47,7 @@ key. The CA authorized the request by checking an HMAC of the CSR keyed by her e
 ## 3. Instance B starts
 
 ```powershell
-uv run securemsg instance martin
+uv run cipherlink instance martin
 ```
 
 Open <http://127.0.0.1:8002>. Same sequence. Refresh the CA page: both identities now show
@@ -132,7 +132,7 @@ They corrupt the signature on Martin's certificate **as stored at the CA**, as a
 faulty CA would.
 
 ```powershell
-uv run securemsg demo tamper martin
+uv run cipherlink demo tamper martin
 ```
 
 In Ahmad's page click **Close secure session**, then **Verify recipient's certificate**.
@@ -145,7 +145,7 @@ so the certificate was rejected and the key exchange never started."
 Repair it:
 
 ```powershell
-uv run securemsg demo restore martin
+uv run cipherlink demo restore martin
 ```
 
 Verify again: it succeeds.
@@ -155,12 +155,12 @@ Verify again: it succeeds.
 With an open session, stop the CA (Ctrl+C in its terminal). The CA pill turns red: *CA
 unreachable*. Messages on the **existing session** still work. Click **Close secure session** and
 send again: the error is `ca_unavailable`, and nothing is sent. Start the CA again
-(`uv run securemsg ca --validity 120`); sending works. *Say:* "Without the CA nobody can start a new
+(`uv run cipherlink ca --validity 120`); sending works. *Say:* "Without the CA nobody can start a new
 session, because nothing could be verified. Already-authenticated sessions keep going."
 
 ## Closing points
 
-- All of RSA, AES, SHA-256, HMAC and HKDF are our own code (`securemsg/crypto_core`), and a test
+- All of RSA, AES, SHA-256, HMAC and HKDF are our own code (`cipherlink/crypto_core`), and a test
   fails if anything imports a crypto library.
 - Private keys never leave their owner.
 - `uv run pytest` runs about 330 automated checks, including real CA and instance processes with
@@ -172,8 +172,8 @@ session, because nothing could be verified. Already-authenticated sessions keep 
 
 | Step | Command |
 |---|---|
-| Set up | `uv run securemsg setup --force` |
-| CA | `uv run securemsg ca --validity 120` |
-| Instances | `uv run securemsg instance ahmad` / `uv run securemsg instance martin` |
-| Break / repair a certificate | `uv run securemsg demo tamper martin` / `uv run securemsg demo restore martin` |
+| Set up | `uv run cipherlink setup --force` |
+| CA | `uv run cipherlink ca --validity 120` |
+| Instances | `uv run cipherlink instance ahmad` / `uv run cipherlink instance martin` |
+| Break / repair a certificate | `uv run cipherlink demo tamper martin` / `uv run cipherlink demo restore martin` |
 | Tests | `uv run pytest` |

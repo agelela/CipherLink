@@ -25,7 +25,7 @@ gives `500 internal_error` with no detail (the cause goes to the server log).
 | `POST /admin/identities` | add and start a local identity (loopback GUI only) | `201` |
 | `DELETE /admin/identities/{identity}` | remove local identity data (loopback GUI only) | `200` |
 
-The identity-management routes require the `x-securemsg-ui: 1` header and a loopback client and
+The identity-management routes require the `x-cipherlink-ui: 1` header and a loopback client and
 Host. The CA page uses these routes to provision identities and update each instance's peer list.
 The recipient dropdown in an instance refreshes from that configuration automatically.
 
@@ -40,7 +40,7 @@ record.
 { "csr": "-----BEGIN CERTIFICATE REQUEST-----\n…", "proof": "9f2c…(64 hex chars)" }
 ```
 
-`proof = HMAC-SHA256(token, "securemsg-enroll-v1\n" + csr)`, hex. Response:
+`proof = HMAC-SHA256(token, "cipherlink-enroll-v1\n" + csr)`, hex. Response:
 `{ "certificate": "-----BEGIN CERTIFICATE-----\n…" }`.
 
 | Status | `code` | Meaning |
@@ -59,7 +59,7 @@ record.
 ```
 
 `signature` = RSA signature, by the private key of `certificate`, over
-`"securemsg-renew-v1\n" + timestamp + "\n" + SHA256(certificate) + "\n" + csr`.
+`"cipherlink-renew-v1\n" + timestamp + "\n" + SHA256(certificate) + "\n" + csr`.
 
 | Status | `code` | Meaning |
 |---|---|---|
@@ -148,7 +148,7 @@ Success `201 {"status":"delivered","seq":1}`.
 `GET /` serves the GUI and `/ui/api/*` serves its data. These routes can read plaintext and send
 as this identity, so they are refused (`403 local_only`) unless the TCP client is `127.0.0.1` /
 `::1` **and** the `Host` header is `localhost` / `127.0.0.1` (blocks DNS-rebinding), and every
-`POST` must carry `X-SecureMsg-UI: 1` (a header a cross-site form cannot set, blocking CSRF).
+`POST` must carry `X-CipherLink-UI: 1` (a header a cross-site form cannot set, blocking CSRF).
 
 | Method and path | Body | Result |
 |---|---|---|
@@ -169,7 +169,7 @@ different key), `502 delivery_failed`, `503 peer_unavailable`, `503 ca_unavailab
 With the CA and both instances running (see the README), from PowerShell:
 
 ```powershell
-$h = @{ "X-SecureMsg-UI" = "1" }
+$h = @{ "X-CipherLink-UI" = "1" }
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8001/ui/api/send -Headers $h `
   -ContentType "application/json" -Body '{"recipient":"martin","text":"hello from the shell"}'
 (Invoke-RestMethod http://127.0.0.1:8002/ui/api/state).messages | Where-Object direction -eq received

@@ -1,41 +1,41 @@
 /*
-  SecureMsg: messaging instance styles.
+  CipherLink: messaging instance styles.
 
   The design tokens and the small component set (chips, buttons, notices, disclosure, details lists)
   are shared with the CA status page. That page is served without a static route, so it carries a
-  copy of them inline: keep securemsg/ca/static/index.html in step with the ":root" blocks below.
+  copy of them inline: keep cipherlink/ca/static/index.html in step with the ":root" blocks below.
 */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
-  --paper: #f5f1e8;
-  --surface: #fffdf9;
-  --sunken: #f1ece0;
-  --ink: #232629;
-  --ink-2: #4c5156;
-  --ink-3: #62676b;
-  --line: #e3dccd;
-  --line-strong: #cbc2ae;
+  --paper: #171512;
+  --surface: #211e1a;
+  --sunken: #1b1915;
+  --ink: #efe9dd;
+  --ink-2: #d0c9bb;
+  --ink-3: #aaa395;
+  --line: #36322b;
+  --line-strong: #4c463b;
 
-  --accent: #2d6a55;
-  --accent-strong: #235240;
-  --accent-soft: #e3eee7;
-  --on-accent: #ffffff;
+  --accent: #8cc5ac;
+  --accent-strong: #aad8c2;
+  --accent-soft: #25362e;
+  --on-accent: #10241b;
 
-  --sent: #e5eee8;
-  --sent-line: #cddfd4;
-  --received: #f0ebdf;
-  --received-line: #e0d8c6;
+  --sent: #26352d;
+  --sent-line: #34483c;
+  --received: #2a2722;
+  --received-line: #3a352d;
 
-  --caution: #774b00;
-  --caution-soft: #fbf0d3;
-  --caution-line: #ebd29a;
-  --danger: #92301f;
-  --danger-soft: #fae8e3;
-  --danger-line: #edc0b4;
+  --caution: #e9c56e;
+  --caution-soft: #3a2f14;
+  --caution-line: #5d4b20;
+  --danger: #f2ac9f;
+  --danger-soft: #3d201b;
+  --danger-line: #6d3529;
 
-  --shadow: 0 1px 2px rgba(60, 45, 20, 0.06), 0 6px 18px rgba(60, 45, 20, 0.05);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
   --radius: 14px;
   --radius-sm: 9px;
 
@@ -44,37 +44,6 @@
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #171512;
-    --surface: #211e1a;
-    --sunken: #1b1915;
-    --ink: #efe9dd;
-    --ink-2: #d0c9bb;
-    --ink-3: #aaa395;
-    --line: #36322b;
-    --line-strong: #4c463b;
-
-    --accent: #8cc5ac;
-    --accent-strong: #aad8c2;
-    --accent-soft: #25362e;
-    --on-accent: #10241b;
-
-    --sent: #26352d;
-    --sent-line: #34483c;
-    --received: #2a2722;
-    --received-line: #3a352d;
-
-    --caution: #e9c56e;
-    --caution-soft: #3a2f14;
-    --caution-line: #5d4b20;
-    --danger: #f2ac9f;
-    --danger-soft: #3d201b;
-    --danger-line: #6d3529;
-
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
-  }
-}
 
 /* ---------- base ---------- */
 
@@ -138,6 +107,8 @@ button, select, textarea { font: inherit; color: inherit; }
 .mark svg { width: 22px; height: 22px; }
 
 .eyebrow { font-size: 0.8125rem; letter-spacing: 0.04em; color: var(--ink-3); }
+.slogan { letter-spacing: 0; white-space: nowrap; }
+@media (max-width: 480px) { .slogan { display: block; white-space: normal; } }
 .identity h1 {
   font: 600 1.5rem/1.15 var(--font-display);
   overflow-wrap: anywhere;

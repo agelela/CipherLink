@@ -4,8 +4,8 @@ import secrets
 
 import pytest
 
-from securemsg.crypto_core import aes, padding
-from securemsg.crypto_core import authenticated_encryption as ae
+from cipherlink.crypto_core import aes, padding
+from cipherlink.crypto_core import authenticated_encryption as ae
 
 h = bytes.fromhex
 

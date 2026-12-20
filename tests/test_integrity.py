@@ -5,11 +5,11 @@ import hmac
 
 import pytest
 
-from securemsg.crypto_core import aes
-from securemsg.crypto_core import authenticated_encryption as ae
-from securemsg.crypto_core.integrity import constant_time_equal, hmac_sha256
-from securemsg.crypto_core.key_derivation import derive_session_keys, hkdf_sha256
-from securemsg.crypto_core.sha256 import sha256
+from cipherlink.crypto_core import aes
+from cipherlink.crypto_core import authenticated_encryption as ae
+from cipherlink.crypto_core.integrity import constant_time_equal, hmac_sha256
+from cipherlink.crypto_core.key_derivation import derive_session_keys, hkdf_sha256
+from cipherlink.crypto_core.sha256 import sha256
 
 h = bytes.fromhex
 

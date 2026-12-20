@@ -7,7 +7,7 @@ from asn1crypto import pem
 from cryptography import x509 as ref_x509
 from cryptography.hazmat.primitives import serialization
 
-from securemsg.pki import certificates as pki
+from cipherlink.pki import certificates as pki
 
 
 @pytest.fixture(scope="session")

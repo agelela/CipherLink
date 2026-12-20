@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-PACKAGE = Path(__file__).parent.parent / "securemsg"
+PACKAGE = Path(__file__).parent.parent / "cipherlink"
 SOURCES = sorted(PACKAGE.rglob("*.py"))
 
 # Anything that could perform AES, RSA, hashing, MACs or signatures for us.

@@ -1,6 +1,6 @@
 import pytest
 
-from securemsg.crypto_core import rsa
+from cipherlink.crypto_core import rsa
 
 
 # RSA-2048 key generation is the slow part of the suite, so keys are shared per test run.

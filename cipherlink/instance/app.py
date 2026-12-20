@@ -17,7 +17,7 @@ from ..errors import AppError, install_error_handlers
 from .identity import Activity, Config, Identity
 from .messaging import MAX_MESSAGE_CHARS, Messenger
 
-log = logging.getLogger("securemsg.instance")
+log = logging.getLogger("cipherlink.instance")
 STATIC = Path(__file__).parent / "static"
 LOOPBACK_CLIENTS = {"127.0.0.1", "::1"}
 LOOPBACK_HOSTNAMES = {"127.0.0.1", "localhost", "::1"}
@@ -69,7 +69,7 @@ def local_only(request: Request) -> None:
     if client not in LOOPBACK_CLIENTS or request.url.hostname not in LOOPBACK_HOSTNAMES:
         raise AppError(403, "local_only", "this interface is only available on this computer")
     # A custom header cannot be added by a cross-site form, which blocks CSRF.
-    if request.method != "GET" and request.headers.get("x-securemsg-ui") != "1":
+    if request.method != "GET" and request.headers.get("x-cipherlink-ui") != "1":
         raise AppError(403, "local_only", "missing GUI request header")
 
 
@@ -142,7 +142,7 @@ def create_app(directory: Path, http=None, initialize_on_startup: bool = True) -
         yield
 
     app = FastAPI(
-        title=f"SecureMsg instance: {config.identity}", version="1.0.0", lifespan=lifespan
+        title=f"CipherLink instance: {config.identity}", version="1.0.0", lifespan=lifespan
     )
     app.state.identity, app.state.messenger, app.state.initialize = identity, messenger, initialize
     install_error_handlers(app)

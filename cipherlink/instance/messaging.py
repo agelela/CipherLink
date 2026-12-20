@@ -50,11 +50,11 @@ def unb64(text: str, name: str) -> bytes:
 
 def handshake_signed_bytes(handshake: dict) -> bytes:
     unsigned = {k: v for k, v in handshake.items() if k != "signature"}
-    return b"securemsg-handshake-v1\n" + canonical(unsigned)
+    return b"cipherlink-handshake-v1\n" + canonical(unsigned)
 
 
 def accept_signed_bytes(handshake: dict) -> bytes:
-    return b"securemsg-handshake-accept-v1\n" + sha256(handshake_signed_bytes(handshake))
+    return b"cipherlink-handshake-accept-v1\n" + sha256(handshake_signed_bytes(handshake))
 
 
 def message_header(payload: dict) -> bytes:
@@ -244,9 +244,7 @@ class Messenger:
         with self._state_lock:
             outbound_removed = self._outbound.pop(peer, None) is not None
             inbound_ids = [
-                session_id
-                for session_id, session in self._inbound.items()
-                if session.peer == peer
+                session_id for session_id, session in self._inbound.items() if session.peer == peer
             ]
             for session_id in inbound_ids:
                 self._inbound.pop(session_id, None)

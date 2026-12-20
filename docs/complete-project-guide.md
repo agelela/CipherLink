@@ -1,12 +1,16 @@
-# SecureMsg Project Documentation
+# CipherLink Project Documentation
+
+**Secure Communication. Verified Identity.**
+
+A certificate-authenticated, end-to-end encrypted messaging application built on a custom cryptographic implementation and a trusted PKI infrastructure.
 
 ## 1. Project overview
 
-SecureMsg is an end-to-end messaging application in which two instances exchange messages over HTTP. A separate Certificate Authority (CA) issues X.509 certificates that bind each instance identity to its public key. Before an instance uses a peer's public key, it retrieves and verifies that peer's certificate against a CA root certificate provisioned to the instance in advance.
+CipherLink is an end-to-end messaging application in which two instances exchange messages over HTTP. A separate Certificate Authority (CA) issues X.509 certificates that bind each instance identity to its public key. Before an instance uses a peer's public key, it retrieves and verifies that peer's certificate against a CA root certificate provisioned to the instance in advance.
 
 The project uses Python, RSA-2048, and AES-128. Its RSA, AES, SHA-256, HMAC, HKDF, padding, and authenticated-encryption operations are implemented in the project code. The `asn1crypto` package handles X.509 and CSR encoding and parsing only.
 
-| Project requirement | SecureMsg implementation |
+| Project requirement | CipherLink implementation |
 |---|---|
 | Programming language | Python 3.12 or newer |
 | Communication | HTTP between instances and the CA |
@@ -33,13 +37,13 @@ The local demonstration uses the CA at `127.0.0.1:8000`, Instance A at `127.0.0.
 
 ## 3. Cryptographic implementation
 
-The core cryptographic operations are implemented in `securemsg/crypto_core/`. Python's integer type supports big-number storage, and Python's `secrets` module supplies operating-system randomness. `asn1crypto` is limited to encoding and parsing ASN.1 certificate and CSR structures.
+The core cryptographic operations are implemented in `cipherlink/crypto_core/`. Python's integer type supports big-number storage, and Python's `secrets` module supplies operating-system randomness. `asn1crypto` is limited to encoding and parsing ASN.1 certificate and CSR structures.
 
 ### RSA-2048
 
 The RSA implementation generates two 1024-bit probable primes using Miller-Rabin testing, forms the modulus, and computes the private exponent with the extended Euclidean algorithm. Public and private modular exponentiation use square-and-multiply. The private operation uses the Chinese Remainder Theorem, blinding, and a result check.
 
-SecureMsg uses RSA in two places:
+CipherLink uses RSA in two places:
 
 - **Key transport:** RSA-OAEP with SHA-256 and MGF1 wraps the 32-byte session master secret for the recipient. The session identifier is the OAEP label.
 - **Digital signatures:** RSA PKCS#1 v1.5 with SHA-256 signs CSRs, handshakes, and certificate-related requests. Signature verification rebuilds and checks the expected encoded digest.
@@ -64,7 +68,7 @@ HKDF-SHA-256 derives three separate keys from each 32-byte master secret:
 
 ### Authenticated message encryption
 
-SecureMsg applies Encrypt-then-MAC. The sender encrypts the padded message with AES-128-CBC, then computes an HMAC-SHA-256 tag over the length-prefixed canonical header, IV, and ciphertext. The header contains the protocol version, session identifier, sender, recipient, and sequence number. The receiver verifies the tag before decrypting and rejects a sequence number that has already been accepted.
+CipherLink applies Encrypt-then-MAC. The sender encrypts the padded message with AES-128-CBC, then computes an HMAC-SHA-256 tag over the length-prefixed canonical header, IV, and ciphertext. The header contains the protocol version, session identifier, sender, recipient, and sequence number. The receiver verifies the tag before decrypting and rejects a sequence number that has already been accepted.
 
 ## 4. PKI architecture and certificate lifecycle
 
@@ -145,15 +149,15 @@ With Python 3.12 or newer and `uv`, install the locked dependencies and initiali
 
 ```powershell
 uv sync
-uv run securemsg setup --identities ahmad martin
+uv run cipherlink setup --identities ahmad martin
 ```
 
 Start the CA and each messaging instance in separate terminals:
 
 ```powershell
-uv run securemsg ca
-uv run securemsg instance ahmad
-uv run securemsg instance martin
+uv run cipherlink ca
+uv run cipherlink instance ahmad
+uv run cipherlink instance martin
 ```
 
-The CA, Instance A, and Instance B pages are at `http://127.0.0.1:8000`, `http://127.0.0.1:8001`, and `http://127.0.0.1:8002`, respectively. Select a recipient, enter a message, and send it.\n
+The CA, Instance A, and Instance B pages are at `http://127.0.0.1:8000`, `http://127.0.0.1:8001`, and `http://127.0.0.1:8002`, respectively. Select a recipient, enter a message, and send it.

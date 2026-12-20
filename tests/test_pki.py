@@ -7,11 +7,11 @@ from datetime import timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from securemsg import storage
-from securemsg.ca.app import create_app
-from securemsg.ca.authority import CertificateAuthority, enrollment_proof, renewal_message
-from securemsg.crypto_core import rsa
-from securemsg.pki import certificates as pki
+from cipherlink import storage
+from cipherlink.ca.app import create_app
+from cipherlink.ca.authority import CertificateAuthority, enrollment_proof, renewal_message
+from cipherlink.crypto_core import rsa
+from cipherlink.pki import certificates as pki
 
 
 @pytest.fixture
@@ -64,7 +64,7 @@ def test_initialize_creates_key_and_self_signed_root(tmp_path):
     key = pki.private_key_from_pem(storage.read_text(tmp_path / "ca" / "ca.key"))
     info = pki.read_unverified(ca.certificate)
     assert info.public_key == key.public_key
-    assert info.identity == info.issuer == "SecureMsg Root CA"
+    assert info.identity == info.issuer == "CipherLink Root CA"
     with pytest.raises(storage.StorageError, match="already exists"):
         CertificateAuthority.initialize(tmp_path / "ca")
 

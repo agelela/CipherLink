@@ -112,7 +112,7 @@ async function api(path, options = {}) {
     init.body = JSON.stringify(options.body);
     init.headers["content-type"] = "application/json";
   }
-  if (init.method !== "GET") init.headers["x-securemsg-ui"] = "1";
+  if (init.method !== "GET") init.headers["x-cipherlink-ui"] = "1";
   let response;
   try {
     response = await fetch("/ui/api" + path, init);
@@ -201,7 +201,7 @@ function setChip(chip, tone, iconName, text) {
 
 function renderHeader(s) {
   const name = nice(s.identity);
-  document.title = `${name} · SecureMsg`;
+  document.title = `${name} · CipherLink`;
   $("identity-name").textContent = name;
   $("endpoint").textContent = s.endpoint;
 
@@ -305,7 +305,7 @@ function renderConversationHead(s) {
   const lines = [];
   const hasMessagesWithPeer = s.messages.some((message) => message.peer === peer.identity);
   if (!hasMessagesWithPeer) {
-    lines.push({ tone: "neutral", icon: "dotOff", text: `No messages with ${name} yet. SecureMsg checks the certificate and establishes a key before the first message is sent.` });
+    lines.push({ tone: "neutral", icon: "dotOff", text: `No messages with ${name} yet. CipherLink checks the certificate and establishes a key before the first message is sent.` });
   } else if (peer.session_expires_at) {
     lines.push({ tone: "ok", icon: "check", text: `Secure session open until ${clockTime(peer.session_expires_at)}. It was set up after ${name}'s certificate was verified.` });
   } else {

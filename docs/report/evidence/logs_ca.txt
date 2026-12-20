@@ -1,5 +1,5 @@
-2026-12-20 11:39:22 INFO securemsg.ca: enrollment certificate for 'martin', serial e4fa1ead3d28194050dc0e5da44413
-2026-12-20 11:39:22 INFO securemsg.ca: enrollment certificate for 'ahmad', serial a6c3706b168182a6fc77f9900d7d89
-2026-12-20 11:39:24 WARNING securemsg.ca: rejected enrollment for 'ahmad': not authorized
-2026-12-20 11:40:45 INFO securemsg.ca: renewal certificate for 'ahmad', serial 222406e9d9edaf5de6120127c9640c
-2026-12-20 11:40:46 INFO securemsg.ca: renewal certificate for 'martin', serial eb44ec9a1a22faed3284c4e94a706b
+2026-12-20 12:52:09 INFO cipherlink.ca: enrollment certificate for 'ahmad', serial 3dc468a9a3c30804e9286b643744c8
+2026-12-20 12:52:09 INFO cipherlink.ca: enrollment certificate for 'martin', serial 8ce2bc07ed864969167e08696e0dd2
+2026-12-20 12:52:11 WARNING cipherlink.ca: rejected enrollment for 'ahmad': not authorized
+2026-12-20 12:53:32 INFO cipherlink.ca: renewal certificate for 'ahmad', serial 53cc547c657197ba97ed1a7ce6d83d
+2026-12-20 12:53:33 INFO cipherlink.ca: renewal certificate for 'martin', serial 5bae71d8411650a8352f666d843766

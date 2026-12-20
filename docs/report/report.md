@@ -6,7 +6,9 @@
 
 ## 1.1 The project
 
-This report documents **SecureMsg**, an implementation of the official project *End-to-End Messaging Application: Secure Messaging with Certificate-Based Authentication Using a Simple PKI*. Two messaging instances exchange encrypted messages over HTTP. A separate Certificate Authority (CA) signs an X.509 certificate that binds each instance's identity to its RSA public key. Before an instance uses a peer's key, it retrieves that certificate from the CA and verifies it against a root certificate that was installed on it beforehand.
+**CipherLink. Secure Communication. Verified Identity.** A certificate-authenticated, end-to-end encrypted messaging application built on a custom cryptographic implementation and a trusted PKI infrastructure.
+
+This report documents CipherLink, an implementation of the official project *End-to-End Messaging Application: Secure Messaging with Certificate-Based Authentication Using a Simple PKI*. Two messaging instances exchange encrypted messages over HTTP. A separate Certificate Authority (CA) signs an X.509 certificate that binds each instance's identity to its RSA public key. Before an instance uses a peer's key, it retrieves that certificate from the CA and verifies it against a root certificate that was installed on it beforehand.
 
 The report describes the code as it is. Where the behaviour falls short of the specification or has a security limitation, the report says so (Sections 9, 11 and 13).
 
@@ -43,19 +45,19 @@ RSA was chosen over Diffie-Hellman because one algorithm then serves certificate
 
 | Component | Source | Responsibility |
 |---|---|---|
-| Certificate Authority | `securemsg/ca/authority.py`, `ca/app.py`, `ca/static/` | Key pair and root certificate, identity registry, enrollment, renewal, retrieval, status page |
-| Instance identity | `securemsg/instance/identity.py` | Own key pair and certificate, enrollment and renewal requests, retrieval and verification of peer certificates |
-| Messaging logic | `securemsg/instance/messaging.py` | Handshake, sessions, encryption, delivery, replay protection |
-| Instance HTTP service and GUI | `securemsg/instance/app.py`, `instance/static/` | Peer-facing routes, local GUI routes and pages |
-| PKI library | `securemsg/pki/certificates.py` | Building, signing, parsing and verifying certificates and CSRs |
-| Cryptography | `securemsg/crypto_core/` | RSA, AES, SHA-256, HMAC, HKDF, padding, number theory |
-| Command line | `securemsg/cli.py`, `identity_admin.py`, `run_examiner_demo.ps1` | Setup, starting services, identity management, demonstration helpers |
+| Certificate Authority | `cipherlink/ca/authority.py`, `ca/app.py`, `ca/static/` | Key pair and root certificate, identity registry, enrollment, renewal, retrieval, status page |
+| Instance identity | `cipherlink/instance/identity.py` | Own key pair and certificate, enrollment and renewal requests, retrieval and verification of peer certificates |
+| Messaging logic | `cipherlink/instance/messaging.py` | Handshake, sessions, encryption, delivery, replay protection |
+| Instance HTTP service and GUI | `cipherlink/instance/app.py`, `instance/static/` | Peer-facing routes, local GUI routes and pages |
+| PKI library | `cipherlink/pki/certificates.py` | Building, signing, parsing and verifying certificates and CSRs |
+| Cryptography | `cipherlink/crypto_core/` | RSA, AES, SHA-256, HMAC, HKDF, padding, number theory |
+| Command line | `cipherlink/cli.py`, `identity_admin.py`, `run_examiner_demo.ps1` | Setup, starting services, identity management, demonstration helpers |
 
 ## 2.2 Trust boundaries
 
 Everything received from the network is treated as untrusted. Request bodies are validated by Pydantic models that reject unknown fields. A certificate received from the CA is not trusted because of where it came from: it is trusted only if it verifies against the local root certificate. This is why the CA connection can be plain HTTP without letting an attacker substitute a key.
 
-By default every service listens on 127.0.0.1. The GUI routes additionally require a loopback client address, a loopback `Host` name and, for state-changing requests, the header `X-SecureMsg-UI: 1`.
+By default every service listens on 127.0.0.1. The GUI routes additionally require a loopback client address, a loopback `Host` name and, for state-changing requests, the header `X-CipherLink-UI: 1`.
 
 # 3. Cryptographic Implementation
 
@@ -63,7 +65,7 @@ By default every service listens on 127.0.0.1. The GUI routes additionally requi
 
 | Category | Items | Source |
 |---|---|---|
-| **Implemented in this project** | gcd, extended Euclid, modular inverse, square-and-multiply, Miller-Rabin, prime generation; RSA key generation, CRT private operation with blinding, OAEP, PKCS#1 v1.5 signatures; AES-128 (S-box, key schedule, rounds, CBC); PKCS#7; SHA-256; HMAC; HKDF; Encrypt-then-MAC | `securemsg/crypto_core/` |
+| **Implemented in this project** | gcd, extended Euclid, modular inverse, square-and-multiply, Miller-Rabin, prime generation; RSA key generation, CRT private operation with blinding, OAEP, PKCS#1 v1.5 signatures; AES-128 (S-box, key schedule, rounds, CBC); PKCS#7; SHA-256; HMAC; HKDF; Encrypt-then-MAC | `cipherlink/crypto_core/` |
 | **Standard library, supporting** | Python `int` (big-number arithmetic), `secrets` (operating-system random numbers), `base64`, `struct`, `json` | Python |
 | **Third-party, encoding only** | `asn1crypto`: DER/PEM encoding and parsing of keys, X.509 certificates and CSRs. It performs no signing or verification for the application | `pki/certificates.py` |
 | **Third-party, not cryptographic** | FastAPI, Pydantic, Uvicorn (HTTP server and validation), httpx (HTTP client) | services |
@@ -102,7 +104,7 @@ Choose two large primes p and q and set n = p·q and φ(n) = (p − 1)(q − 1).
 
 | Key | Generated by | Stored as | Ever transmitted? |
 |---|---|---|---|
-| CA key pair | `securemsg setup` → `CertificateAuthority.initialize` | `data/ca/ca.key` (PKCS#8 PEM, owner-only) | Private part: never. Public part: inside `ca.crt` |
+| CA key pair | `cipherlink setup` → `CertificateAuthority.initialize` | `data/ca/ca.key` (PKCS#8 PEM, owner-only) | Private part: never. Public part: inside `ca.crt` |
 | Instance key pair | the instance, at first start (`Identity.key`) | `data/<name>/private.key` (owner-only) | Private part: never. Public part: inside the CSR and certificate |
 
 The private key files are not encrypted at rest; protection is by file permissions.
@@ -202,13 +204,13 @@ The CA is a trusted third party: an instance accepts a public key as belonging t
 
 ## 4.2 CA initialization and certificate management
 
-`CertificateAuthority.initialize` generates an RSA-2048 key pair, writes `ca.key` (owner-only), builds a self-signed root certificate *SecureMsg Root CA* valid for 3650 days, and creates `registry.json`. It refuses to overwrite an existing CA. On every later start the constructor checks that `ca.key` matches `ca.crt`.
+`CertificateAuthority.initialize` generates an RSA-2048 key pair, writes `ca.key` (owner-only), builds a self-signed root certificate *CipherLink Root CA* valid for 3650 days, and creates `registry.json`. It refuses to overwrite an existing CA. On every later start the constructor checks that `ca.key` matches `ca.crt`.
 
 The registry holds, for each identity, its enrollment token, its current certificate and a history of issued serial numbers, fingerprints and validity periods. It is a JSON file written atomically (`storage.write_text` writes a temporary file and renames it).
 
 | Certificate field | Root certificate | Endpoint certificate |
 |---|---|---|
-| Subject / issuer | SecureMsg Root CA / itself | identity (common name) / SecureMsg Root CA |
+| Subject / issuer | CipherLink Root CA / itself | identity (common name) / CipherLink Root CA |
 | Validity | 3650 days | `--validity` seconds (default 86400), never beyond the root's expiry; starts 30 s early for clock skew |
 | Serial | random 120-bit number | random 120-bit number |
 | basicConstraints (critical) | CA: true, path length 0 | CA: false |
@@ -218,7 +220,7 @@ The registry holds, for each identity, its enrollment token, its current certifi
 
 ## 4.3 Trust establishment
 
-`securemsg setup` (and `identity add`) **copies** `ca.crt` into each instance folder as `trusted_ca.crt`. This is an out-of-band provisioning step performed on the administrator's machine. `Identity.__init__` reads this file and there is no code path that downloads a root certificate from the network, so an instance never blindly trusts a CA key received over an unauthenticated connection. `setup` also prints the root's SHA-256 fingerprint, and the CA status page shows the same value for manual comparison.
+`cipherlink setup` (and `identity add`) **copies** `ca.crt` into each instance folder as `trusted_ca.crt`. This is an out-of-band provisioning step performed on the administrator's machine. `Identity.__init__` reads this file and there is no code path that downloads a root certificate from the network, so an instance never blindly trusts a CA key received over an unauthenticated connection. `setup` also prints the root's SHA-256 fingerprint, and the CA status page shows the same value for manual comparison.
 
 ## 4.4 Enrollment
 
@@ -230,7 +232,7 @@ The registry holds, for each identity, its enrollment token, its current certifi
 | 2 | It checks for a stored certificate and its validity | `Identity.status`, `ensure_certificate` |
 | 3 | It loads or generates its RSA-2048 key pair | `Identity.key` |
 | 4 | It builds a CSR containing its identity and public key, signed with its private key | `pki.create_csr` |
-| 5 | It computes proof = HMAC(token, "securemsg-enroll-v1" + CSR) and sends CSR and proof | `Identity._enroll`, `enrollment_proof` |
+| 5 | It computes proof = HMAC(token, "cipherlink-enroll-v1" + CSR) and sends CSR and proof | `Identity._enroll`, `enrollment_proof` |
 | 6 | The CA parses the CSR and verifies its signature (proof of possession), checks the identity syntax, RSA key size (2048–4096) and exponent 65537 | `pki.verify_csr` |
 | 7 | The CA checks authorization: the proof must match the token registered for that identity | `CertificateAuthority.enroll` |
 | 8 | The CA signs and issues the certificate and records it | `_issue`, `pki.issue_certificate` |
@@ -242,7 +244,7 @@ The token itself never crosses the network. An unknown identity and a wrong toke
 
 **Detection.** Expiry is detected when the instance checks its own certificate: at startup, before sending, before accepting a handshake, and when the user presses *Renew certificate*. There is no background timer, so an idle instance keeps an expired certificate until one of these events.
 
-**Request.** `Identity._renew` builds a new CSR, and signs the text ("securemsg-renew-v1", timestamp, SHA-256 of the current certificate, CSR) with its private key.
+**Request.** `Identity._renew` builds a new CSR, and signs the text ("cipherlink-renew-v1", timestamp, SHA-256 of the current certificate, CSR) with its private key.
 
 **CA checks** (`CertificateAuthority.renew`): CSR signature; timestamp within 120 s; the presented certificate is genuine and matches the identity (expiry is allowed here); the request is signed with that certificate's private key; and it is the **most recent** certificate for the identity.
 
@@ -271,13 +273,13 @@ Only after all checks pass is the public key extracted (`CertificateInfo.public_
 
 ## 4.8 Removal of identities (no revocation)
 
-An identity can be removed with `securemsg identity remove NAME` or from the CA page. The CA then answers 404 for its certificate, other instances drop it from their recipient lists and forget its sessions, and its local key and certificate are deleted. This is **not revocation**: a certificate that was already issued remains cryptographically valid until it expires, and there is no CRL or OCSP.
+An identity can be removed with `cipherlink identity remove NAME` or from the CA page. The CA then answers 404 for its certificate, other instances drop it from their recipient lists and forget its sessions, and its local key and certificate are deleted. This is **not revocation**: a certificate that was already issued remains cryptographically valid until it expires, and there is no CRL or OCSP.
 
 # 5. System Workflows
 
 ## 5.1 Workflow A: initial CA setup
 
-`securemsg setup` performs the whole provisioning step:
+`cipherlink setup` performs the whole provisioning step:
 
 1. Creates the data folder with a marker file.
 2. Generates the CA key pair and root certificate.
@@ -340,8 +342,8 @@ All bodies are JSON. Errors from both services have one shape: `{"error": {"code
 | GET | `/certificates/{identity}` | Retrieve a certificate | identity in the path | 200 `{"identity","certificate"}`; 400, 404 |
 | GET | `/status` | Public summary | none | 200 root, validity, server time, identities |
 | GET | `/` | CA web page | none | 200 HTML |
-| POST | `/admin/identities` | Add identity and start its instance (local only) | `identity`; header `X-SecureMsg-UI: 1` | 201 `{"identity","port","url"}`; 400, 403, 409, 500, 503 |
-| DELETE | `/admin/identities/{identity}` | Remove identity (local only) | header `X-SecureMsg-UI: 1` | 200 `{"identity","status":"removed"}`; 400, 403, 409, 500, 503 |
+| POST | `/admin/identities` | Add identity and start its instance (local only) | `identity`; header `X-CipherLink-UI: 1` | 201 `{"identity","port","url"}`; 400, 403, 409, 500, 503 |
+| DELETE | `/admin/identities/{identity}` | Remove identity (local only) | header `X-CipherLink-UI: 1` | 200 `{"identity","status":"removed"}`; 400, 403, 409, 500, 503 |
 
 ## 6.2 Messaging instance API: routes used by peers
 
@@ -364,11 +366,11 @@ All bodies are JSON. Errors from both services have one shape: `{"error": {"code
 | POST | `/ui/api/renew` | Enroll or renew now | none | 200 certificate status; 403, 503 |
 | POST | `/ui/api/end-session` | Forget the outbound session | `peer` | 200 `{"status":"ok"}` |
 
-POST requests to these routes must carry `X-SecureMsg-UI: 1`. A custom header cannot be added by a cross-site HTML form, which blocks cross-site request forgery.
+POST requests to these routes must carry `X-CipherLink-UI: 1`. A custom header cannot be added by a cross-site HTML form, which blocks cross-site request forgery.
 
 # 7. Graphical User Interface
 
-The specification asks for a simple graphical interface for using any instance. Each instance serves its own web page, so the same interface works for every instance. The page polls `/ui/api/state` every 1.5 seconds and inserts all dynamic text with `textContent`, so message content is never interpreted as HTML.
+The specification asks for a simple graphical interface for using any instance. Each instance serves its own web page, so the same interface works for every instance. The page polls `/ui/api/state` every 1.5 seconds and inserts all dynamic text with `textContent`, so message content is never interpreted as HTML. Both the messaging page and the CA page use a dark theme.
 
 | Component | Responsibility |
 |---|---|
@@ -380,7 +382,7 @@ The specification asks for a simple graphical interface for using any instance. 
 | What's happening | Timestamped log of protocol steps and rejections; it never contains keys |
 | Notices and errors | Plain-language title, the server's message and its error code |
 
-**Starting and connecting.** A user runs `securemsg instance NAME` (or the launcher script) and opens the address shown. Peers are configured in `config.json`, so there is nothing to connect by hand: the user picks a recipient and types.
+**Starting and connecting.** A user runs `cipherlink instance NAME` (or the launcher script) and opens the address shown. Peers are configured in `config.json`, so there is nothing to connect by hand: the user picks a recipient and types.
 
 **Layering.** The page calls only the local `/ui/api` routes. The routes call `Identity` and `Messenger`, which call `crypto_core` and `pki` and make the HTTP requests to the CA and the peer. No cryptography runs in the browser.
 
@@ -471,7 +473,7 @@ For short text messages encryption and decryption each take about 1 ms. Certific
 
 ### 9.3.1 Limitation of identities added from the CA page
 
-The command-line workflow and the launcher script run every instance as its own process. An identity created with **Add identity** on the CA page is different: `ca/app.py` (`_start_instance_service`) runs the new instance **as a thread inside the CA process**. Its private key is still generated by instance code and never sent over HTTP, but it then lives in the CA process's memory, and the CA process also creates and deletes that instance's files. This weakens the specified separation between CA and endpoint. For a strict demonstration, add identities with `securemsg identity add NAME` and start each with `securemsg instance NAME`.
+The command-line workflow and the launcher script run every instance as its own process. An identity created with **Add identity** on the CA page is different: `ca/app.py` (`_start_instance_service`) runs the new instance **as a thread inside the CA process**. Its private key is still generated by instance code and never sent over HTTP, but it then lives in the CA process's memory, and the CA process also creates and deletes that instance's files. This weakens the specified separation between CA and endpoint. For a strict demonstration, add identities with `cipherlink identity add NAME` and start each with `cipherlink instance NAME`.
 
 The CA's identity-administration routes are also protected only by loopback checks and a custom header. Any program running on the same computer can add or remove identities.
 
@@ -494,7 +496,7 @@ uv sync
 **Initialization** (once; creates keys, the root certificate, instance folders and tokens):
 
 ```
-uv run securemsg setup
+uv run cipherlink setup
 ```
 
 **Configuration:** `data/ca/config.json` (host and port). Options: `setup --identities A B C`, `--ca-port`, `--first-port`, `--force` (start over), and `--data FOLDER` before the command.
@@ -502,7 +504,7 @@ uv run securemsg setup
 **Start:**
 
 ```
-uv run securemsg ca
+uv run cipherlink ca
 ```
 
 Certificate lifetime defaults to 24 hours; `--validity 120` gives two minutes for demonstrating expiry. **Verify:** open http://127.0.0.1:8000, or request `http://127.0.0.1:8000/health`; compare the root fingerprint with the one `setup` printed.
@@ -514,7 +516,7 @@ Certificate lifetime defaults to 24 hours; `--validity 120` gives two minutes fo
 **Start** (with the CA running):
 
 ```
-uv run securemsg instance ahmad
+uv run cipherlink instance ahmad
 ```
 
 **Enrollment** is automatic: the instance generates its key pair, sends the CSR and stores the certificate. **Verify:** open http://127.0.0.1:8001; the header shows *Certificate valid*, and the log shows *Certificate … verified and stored*.
@@ -524,7 +526,7 @@ uv run securemsg instance ahmad
 Same prerequisites and steps, with configuration in `data/martin/config.json` and port 8002:
 
 ```
-uv run securemsg instance martin
+uv run cipherlink instance martin
 ```
 
 **Verify:** open http://127.0.0.1:8002; the header shows *Certificate valid*.
@@ -646,7 +648,7 @@ The identity-management feature (`identity_admin.py`, the CA `/admin` routes and
 
 # 13. Project Requirements Compliance Matrix
 
-Status values: **Fully Implemented**, **Partially Implemented**, **Not Implemented**, **Not Applicable**. "Run" refers to the evidence run of Section 12.2. Paths are relative to `securemsg/` unless they start with `tests/`.
+Status values: **Fully Implemented**, **Partially Implemented**, **Not Implemented**, **Not Applicable**. "Run" refers to the evidence run of Section 12.2. Paths are relative to `cipherlink/` unless they start with `tests/`.
 
 @@matrix
 
@@ -660,7 +662,7 @@ Status values: **Fully Implemented**, **Partially Implemented**, **Not Implement
 
 # 14. Conclusion
 
-SecureMsg implements the workflow of the specification end to end: a separate CA issues, renews and serves X.509 certificates; instances generate their own keys, verify each other's certificates against a pre-installed root, establish AES keys by RSA transport and exchange authenticated, encrypted messages over HTTP, through a graphical interface. RSA, AES, SHA-256, HMAC and HKDF are written in the project. The main deviation found is the optional identity-management feature that hosts new instances inside the CA process. The system is an educational implementation and should not replace audited cryptographic libraries.
+CipherLink implements the workflow of the specification end to end: a separate CA issues, renews and serves X.509 certificates; instances generate their own keys, verify each other's certificates against a pre-installed root, establish AES keys by RSA transport and exchange authenticated, encrypted messages over HTTP, through a graphical interface. RSA, AES, SHA-256, HMAC and HKDF are written in the project. The main deviation found is the optional identity-management feature that hosts new instances inside the CA process. The system is an educational implementation and should not replace audited cryptographic libraries.
 
 # References
 

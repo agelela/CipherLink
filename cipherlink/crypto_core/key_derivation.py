@@ -24,6 +24,6 @@ def derive_session_keys(master_secret: bytes, session_id: str) -> tuple[bytes, b
         master_secret,
         length=16 + 32 + 32,
         salt=session_id.encode(),
-        info=b"securemsg v1 session keys",
+        info=b"cipherlink v1 session keys",
     )
     return okm[:16], okm[16:48], okm[48:]

@@ -65,7 +65,7 @@ application does not use `hashlib` or `hmac` at all.
 
 - The crypto package is called `crypto_core`. A top-level package named `cryptography` would shadow
   the well-known library of that name (which the tests import).
-- Everything lives in one installable package, `securemsg`, with sub-packages
+- Everything lives in one installable package, `cipherlink`, with sub-packages
   `crypto_core`, `pki`, `ca`, `instance`.
 - There is no `diffie_hellman.py`: only one public-key algorithm is required.
 

@@ -10,14 +10,14 @@ the Certificate Authority, that signs a statement binding an identity to a publi
 
 In this project:
 
-- the CA is a separate process (`securemsg ca`) with its own key pair;
+- the CA is a separate process (`cipherlink ca`) with its own key pair;
 - certificates are **X.509 v3** (the format used on the web), encoded in DER/PEM;
 - requests for certificates are **PKCS#10 CSRs**;
 - instances trust exactly one thing in advance: the CA's root certificate.
 
 ## How an endpoint knows which CA to trust
 
-`securemsg setup` creates the CA and then **copies the root certificate into each instance's
+`cipherlink setup` creates the CA and then **copies the root certificate into each instance's
 folder** (`data/<name>/trusted_ca.crt`). That copy is the trust anchor, the "trusted initial
 configuration" the project document requires. Instances never fetch it from the network, and
 there is no API to do so. The CA's status page shows the root's SHA-256 fingerprint, which
@@ -28,7 +28,7 @@ the provisioning step is outside the software's reach, as in any PKI.
 
 ## The CA
 
-Code: `securemsg/ca/authority.py` (logic) and `app.py` (HTTP). State in `data/ca/`:
+Code: `cipherlink/ca/authority.py` (logic) and `app.py` (HTTP). State in `data/ca/`:
 
 | File | Contents |
 |---|---|
@@ -57,7 +57,7 @@ identity it claims. The mechanism is a **per-identity one-time enrollment token*
 
 1. An administrator registers the identity: `register_identity("ahmad")` creates a random token,
    stored by the CA and written to `data/ahmad/config.json` by `setup`.
-2. To enroll, ahmad sends `proof = HMAC-SHA256(token, "securemsg-enroll-v1" ‖ CSR)`. **The token
+2. To enroll, ahmad sends `proof = HMAC-SHA256(token, "cipherlink-enroll-v1" ‖ CSR)`. **The token
    itself is never sent**, so it cannot be captured from plain HTTP, and the proof is valid only
    for that exact CSR (an eavesdropper cannot reuse it to enroll their own key).
 3. The CA recomputes the proof. An unregistered identity and a wrong token produce the **same**
@@ -67,7 +67,7 @@ identity it claims. The mechanism is a **per-identity one-time enrollment token*
 
 Because there is no open online registration, a stranger cannot obtain a certificate for `ahmad`,
 or for any name, without that name's token. The local administrator can add or remove identities
-from the loopback-only CA page, or use `securemsg identity add/remove` locally.
+from the loopback-only CA page, or use `cipherlink identity add/remove` locally.
 
 ## Certificate lifecycle
 
@@ -109,7 +109,7 @@ Instance side: `Identity._renew`; CA side: `CertificateAuthority.renew`. Trigger
 automatically at startup when the certificate has expired, again before a message is sent, and on
 demand with the GUI button.
 
-1. The instance builds a fresh CSR and **signs** `"securemsg-renew-v1" ‖ timestamp ‖
+1. The instance builds a fresh CSR and **signs** `"cipherlink-renew-v1" ‖ timestamp ‖
    SHA-256(current certificate) ‖ CSR` with the private key of its current certificate.
 2. It sends `POST /renew {csr, certificate, timestamp, signature}`.
 3. The CA verifies: CSR valid; timestamp within 120 s (against replay); the presented

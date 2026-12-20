@@ -1,4 +1,8 @@
-# SecureMsg: end-to-end encrypted messaging with a simple PKI
+# CipherLink
+
+**Secure Communication. Verified Identity.**
+
+A certificate-authenticated, end-to-end encrypted messaging application built on a custom cryptographic implementation and a trusted PKI infrastructure.
 
 A university cryptography project. Two messaging instances exchange encrypted messages over
 HTTP. A separate Certificate Authority (CA) vouches for each instance's public key with an
@@ -23,8 +27,8 @@ More detail: [architecture](docs/architecture.md) ·
 [demonstration script](docs/demonstration.md) ·
 [requirements traceability](docs/requirements-traceability.md) ·
 [design decisions](docs/implementation-plan.md) ·
-[complete project guide (PDF)](output/pdf/SecureMsg-Project-Guide.pdf) ·
-[examiner presentation (PowerPoint)](output/presentations/SecureMsg-Examiner-Presentation.pptx) ·
+[complete project guide (PDF)](output/pdf/CipherLink-Project-Guide.pdf) ·
+[examiner presentation (PowerPoint)](output/presentations/CipherLink-Examiner-Presentation.pptx) ·
 [editable guide source](docs/complete-project-guide.md)
 
 ## 1. Overview
@@ -65,7 +69,7 @@ she encrypt a session key to it.
 See [docs/architecture.md](docs/architecture.md) for component, deployment and sequence diagrams.
 
 ```
-securemsg/
+cipherlink/
   crypto_core/   rsa, aes, sha256, integrity (HMAC), key_derivation (HKDF), padding,
                  authenticated_encryption, mathematical_operations
   pki/           X.509 + CSR building, parsing and verification
@@ -133,7 +137,7 @@ The full description is in [docs/pki.md](docs/pki.md). In short:
 
 - **CA responsibilities:** generate its key pair and self-signed root, authorize and validate
   requests, sign certificates, renew them, and serve them by identity.
-- **Trust anchor.** `securemsg setup` copies the root certificate into each instance's folder
+- **Trust anchor.** `cipherlink setup` copies the root certificate into each instance's folder
   once. Instances **never** download or accept a CA key from the network.
 - **CSR workflow.** The instance generates its own key pair, builds a PKCS#10 CSR (identity +
   public key) signed with its private key, and sends it with an enrollment proof. The private key
@@ -203,7 +207,7 @@ Full reference with examples: [docs/api.md](docs/api.md).
 - **Private keys are protected by file permissions only**, not encrypted at rest.
 - **Sessions and message history live in memory** and are lost on restart (a new handshake happens
   automatically; the history is gone).
-- Identities are administered locally with `setup` or `securemsg identity add/remove`; there is
+- Identities are administered locally with `setup` or `cipherlink identity add/remove`; there is
   no open online registration.
 - Clocks must agree to within about a minute (handshake and renewal timestamps).
 - A captured handshake replayed within 60 s of the *receiver's restart* would be accepted, but it
@@ -223,7 +227,7 @@ This creates `.venv` with locked dependency versions (`uv.lock`).
 
 ## Configuration
 
-`uv run securemsg setup` writes everything under `data/`:
+`uv run cipherlink setup` writes everything under `data/`:
 
 | Path | Contents |
 |---|---|
@@ -234,13 +238,13 @@ This creates `.venv` with locked dependency versions (`uv.lock`).
 
 Options: `setup --identities ann ben cy` (any number of instances), `--ca-port`, `--first-port`,
 `--force` (deletes the data folder, but only if this tool created it). CA certificate lifetime:
-`securemsg ca --validity SECONDS` (default 86400). Session lifetime: `session_lifetime` in an
+`cipherlink ca --validity SECONDS` (default 86400). Session lifetime: `session_lifetime` in an
 instance's `config.json` (default 600 s).
 
 Add an identity without resetting the CA or existing keys:
 
 ```powershell
-uv run securemsg identity add sara
+uv run cipherlink identity add sara
 ```
 
 You can also manage identities in the CA page at `http://127.0.0.1:8000`: use **Add an identity**
@@ -251,33 +255,33 @@ you send a message. The CA page returns a link to the new instance.
 From the CLI, remove an identity and delete its local key, certificate, and configuration:
 
 ```powershell
-uv run securemsg identity remove martin
+uv run cipherlink identity remove martin
 ```
 
 Removal permanently deletes that identity's local private key, certificate, and configuration and
 makes its certificate unavailable from the CA. The CA page performs the change live; CLI-only
-addition requires starting the new instance with `uv run securemsg instance NAME`.
+addition requires starting the new instance with `uv run cipherlink instance NAME`.
 
 ## Running the system
 
 Create the CA, two identities, and provision trust (once):
 
 ```powershell
-uv run securemsg setup
+uv run cipherlink setup
 ```
 
 Then start each service in **its own terminal**. For a demo, use short-lived certificates:
 
 ```powershell
-uv run securemsg ca --validity 120
+uv run cipherlink ca --validity 120
 ```
 
 ```powershell
-uv run securemsg instance ahmad
+uv run cipherlink instance ahmad
 ```
 
 ```powershell
-uv run securemsg instance martin
+uv run cipherlink instance martin
 ```
 
 | | URL |
@@ -342,7 +346,7 @@ uv run python scripts/benchmark.py
 
 | Symptom | Likely cause and fix |
 |---|---|
-| `No CA found. Run securemsg setup first.` | run `uv run securemsg setup` |
+| `No CA found. Run cipherlink setup first.` | run `uv run cipherlink setup` |
 | `'data' already exists` | use `setup --force` to start over |
 | Port already in use | stop the other process, or run `setup` with different `--ca-port` / `--first-port` |
 | Red pill "CA unreachable" | start the CA; new sessions cannot be created until it is up (by design) |

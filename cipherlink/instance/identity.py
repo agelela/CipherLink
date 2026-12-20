@@ -19,7 +19,7 @@ from ..crypto_core import rsa
 from ..errors import AppError
 from ..pki import certificates as pki
 
-log = logging.getLogger("securemsg.instance")
+log = logging.getLogger("cipherlink.instance")
 
 
 @dataclass(frozen=True)

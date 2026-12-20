@@ -1,4 +1,4 @@
-"""Local administration of identities provisioned under one SecureMsg data directory."""
+"""Local administration of identities provisioned under one CipherLink data directory."""
 
 import shutil
 import socket
@@ -8,7 +8,7 @@ from . import storage
 from .ca.authority import CertificateAuthority
 from .pki import certificates as pki
 
-MARKER = ".securemsg-data"
+MARKER = ".cipherlink-data"
 
 
 def _state(
@@ -17,11 +17,11 @@ def _state(
     data = Path(data)
     if not (data / MARKER).is_file():
         raise ValueError(
-            "identity management requires a data folder created by `securemsg setup`"
+            "identity management requires a data folder created by `cipherlink setup`"
         )
     ca_directory = data / "ca"
     if not (ca_directory / "ca.key").is_file():
-        raise ValueError("no CA found. Run `securemsg setup` first")
+        raise ValueError("no CA found. Run `cipherlink setup` first")
 
     ca = ca or CertificateAuthority(ca_directory)
     registry = storage.read_json(ca_directory / "registry.json")

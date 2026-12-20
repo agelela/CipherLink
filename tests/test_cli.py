@@ -2,8 +2,8 @@
 
 import pytest
 
-from securemsg import cli, storage
-from securemsg.pki import certificates as pki
+from cipherlink import cli, storage
+from cipherlink.pki import certificates as pki
 
 
 def test_tamper_always_breaks_the_signature_and_nothing_else(ca_key, rsa_key):

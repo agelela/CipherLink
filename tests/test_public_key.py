@@ -7,8 +7,8 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding as ref_padding
 from cryptography.hazmat.primitives.asymmetric import rsa as ref_rsa
 
-from securemsg.crypto_core import mathematical_operations as mo
-from securemsg.crypto_core import rsa
+from cipherlink.crypto_core import mathematical_operations as mo
+from cipherlink.crypto_core import rsa
 
 OAEP = ref_padding.OAEP(ref_padding.MGF1(hashes.SHA256()), hashes.SHA256(), None)
 

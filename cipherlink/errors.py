@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-log = logging.getLogger("securemsg")
+log = logging.getLogger("cipherlink")
 
 
 class AppError(Exception):

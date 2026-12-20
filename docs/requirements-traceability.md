@@ -25,7 +25,7 @@ Final full-suite result recorded in [Verification](#verification-record) at the 
 | Cryptography implemented from scratch in Python/C#, no external libraries for core encryption | p1 Overview, Key Features | `crypto_core/` (RSA, AES, SHA-256, HMAC, HKDF, number theory) | `test_from_scratch.py` (imports, no `hashlib`/`hmac`, no 3-arg `pow`, no `random`) | Done |
 | Protect integrity and confidentiality in transit | p1 Key Features | Encrypt-then-MAC: `crypto_core/authenticated_encryption.py` | `integ::test_modified_*`, `test_mac_is_checked_before_any_decryption`, `msg::test_tampered_message`, `int::test_the_message_on_the_wire_is_encrypted` | Done |
 | Authenticate public keys used in key establishment through CA-signed certificates | p1 Key Features | `pki/certificates.verify_certificate`, `Identity.fetch_peer_certificate` | `cert` (verification cases), `msg::test_peer_certificate_*` | Done |
-| Separate CA issues, signs, renews and provides certificates | p1 Key Features | `ca/authority.py`, `ca/app.py`; own process via `securemsg ca` | `pki` (all), `int::test_all_services_are_running_as_separate_processes` | Done |
+| Separate CA issues, signs, renews and provides certificates | p1 Key Features | `ca/authority.py`, `ca/app.py`; own process via `cipherlink ca` | `pki` (all), `int::test_all_services_are_running_as_separate_processes` | Done |
 | Instance checks for a valid certificate at initialization; requests one if missing or expired | p1 Key Features | `Identity.ensure_certificate`, startup in `instance/app.py` | `msg::test_startup_enrolls_when_no_certificate_exists`, `test_startup_renews_an_expired_certificate`, `int::test_restart_with_an_expired_certificate_renews_at_startup` | Done |
 | Before communicating, retrieve recipient's certificate; verify CA signature, validity period, recipient identity; extract key | p1 Key Features | `Identity.fetch_peer_certificate` | `msg::test_peer_certificate_expired / _for_someone_else / _from_untrusted_ca / _with_invalid_signature`, `msg::test_a_to_b` | Done |
 | Important note: each member is aware of all functions or implements a core one | p1 Important Note | Process requirement, not software; the docs are written to support it | n/a | N/A (team process) |
@@ -100,8 +100,8 @@ Final full-suite result recorded in [Verification](#verification-record) at the 
 | AES or DES (choose one) | p3 Technical | AES-128 | `sym` | Done |
 | X.509 digital certificates | p3 Technical | `pki/certificates.py` (v3, key usage, basic constraints) | `cert::test_certificate_fields`, `test_issued_certificate_is_accepted_by_reference_implementation` | Done |
 | Certificate Signing Requests | p3 Technical | `create_csr`, `verify_csr` (PKCS#10) | `cert::test_csr_*` (incl. acceptance by the reference implementation) | Done |
-| Separate CA component: signing, issuance, renewal, retrieval | p3 Technical | `securemsg/ca/` | `pki` | Done |
-| CA public key / root certificate provisioned through trusted initial configuration | p3 Technical | `securemsg setup` copies `ca.crt` to `data/<name>/trusted_ca.crt` | `cli::test_setup_creates_ca_and_provisions_trust` | Done |
+| Separate CA component: signing, issuance, renewal, retrieval | p3 Technical | `cipherlink/ca/` | `pki` | Done |
+| CA public key / root certificate provisioned through trusted initial configuration | p3 Technical | `cipherlink setup` copies `ca.crt` to `data/<name>/trusted_ca.crt` | `cli::test_setup_creates_ca_and_provisions_trust` | Done |
 
 ### Project workflow and sample flow (p.3-4)
 
@@ -153,7 +153,7 @@ Final full-suite result recorded in [Verification](#verification-record) at the 
 | Corrupt local files reported, never silently overwritten | avoids destroying an identity | `Identity.status`, `storage.py` | `msg::test_corrupted_private_key_is_reported_not_replaced`, `test_corrupted_own_certificate_blocks_sending` | Done |
 | Atomic writes; owner-only file permissions for secrets | crash safety; confidentiality of key files | `storage.py` | exercised by every test that writes state; permission effect checked by reading the code only | Done (note: permission tightening is best-effort and was not asserted by a test) |
 | Secrets excluded from logs, GUI state and errors | privacy | `repr=False` on key fields, `errors.py` | `msg::test_ui_state_contains_no_secrets`, `pk::test_private_values_are_not_in_repr`, `pki::test_status_shows_lifecycle_and_no_secrets`, `int::test_activity_log_shows_the_protocol_steps_and_no_secrets` | Done |
-| Demo helpers (`securemsg demo tamper/restore`) and `scripts/attack_demo.py` | make failure cases demonstrable | `cli.py`, `scripts/` | `cli::test_tamper_always_breaks_the_signature_and_nothing_else`, `int::test_invalid_certificate_is_rejected_...`; attack script run by hand | Done |
+| Demo helpers (`cipherlink demo tamper/restore`) and `scripts/attack_demo.py` | make failure cases demonstrable | `cli.py`, `scripts/` | `cli::test_tamper_always_breaks_the_signature_and_nothing_else`, `int::test_invalid_certificate_is_rejected_...`; attack script run by hand | Done |
 
 ## C. Items that are deliberately not implemented
 

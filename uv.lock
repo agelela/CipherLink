@@ -518,7 +518,7 @@ wheels = [
 ]
 
 [[package]]
-name = "securemsg"
+name = "cipherlink"
 version = "1.0.0"
 source = { editable = "." }
 dependencies = [

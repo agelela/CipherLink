@@ -11,3 +11,7 @@ __pycache__/
 
 # Course assignment document (not ours to republish)
 Project.pdf
+
+# Submission copy with team names and student IDs
+docs/report/authors.local.txt
+output/pdf/*-submission.pdf
