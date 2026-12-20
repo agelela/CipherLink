@@ -313,13 +313,14 @@ from the CA page without restarting the demo.
 
 Open both instance pages side by side.
 
-- **Header:** identity, address, CA reachability, certificate status and time left.
-- **My certificate:** details and a *Request renewal* button.
-- **Messages:** pick a recipient (● online / ○ offline), type, press Enter or *Encrypt & send*.
-  Sent and received messages are visually distinct; *What travelled over HTTP* shows the exact
-  encrypted payload. *Verify recipient's certificate* runs the full check on demand;
-  *Close secure session* forces the next message to re-verify and re-key.
-- **Protocol activity:** every step as it happens (enrollment, certificate checks, handshake,
+- **Header:** identity, address, and two status chips for the Certificate Authority and your own
+  certificate (with the time left).
+- **Conversation:** choose the person under **Talking with**, type, and press Enter or **Send**
+  (Shift+Enter adds a line). Sent and received messages are visually distinct; **What travelled over
+  HTTP** shows the exact encrypted payload. **Check certificate** runs the full check on demand;
+  **End session** forces the next message to re-verify and re-key.
+- **Your certificate:** state and expiry, **Certificate details**, and **Renew certificate**.
+- **What's happening:** every step as it happens (enrollment, certificate checks, handshake,
   encryption, delivery, rejections). It contains no keys.
 - Errors appear in red with a code, e.g. `certificate_expired`.
 
@@ -349,8 +350,8 @@ uv run python scripts/benchmark.py
 | `No CA found. Run cipherlink setup first.` | run `uv run cipherlink setup` |
 | `'data' already exists` | use `setup --force` to start over |
 | Port already in use | stop the other process, or run `setup` with different `--ca-port` / `--first-port` |
-| Red pill "CA unreachable" | start the CA; new sessions cannot be created until it is up (by design) |
-| `certificate_expired` on the sender | the **recipient's** certificate expired; have the recipient click *Request renewal* |
+| Red chip "Certificate Authority unreachable" | start the CA; new sessions cannot be created until it is up (by design) |
+| `certificate_expired` on the sender | the **recipient's** certificate expired; have the recipient click **Renew certificate** |
 | `enrollment_rejected` | the token in `data/<name>/config.json` does not match the CA; re-run `setup --force` |
 | `local_certificate_invalid` | the stored certificate or key is corrupted or mismatched; delete `data/<name>/certificate.crt` (and `private.key` only if you accept a new identity key) and restart |
 | `unknown_session` / new handshake after a restart | expected; sessions are in memory, the sender re-keys automatically |

@@ -26,8 +26,8 @@ uv run cipherlink ca --validity 120
 
 Open <http://127.0.0.1:8000>.
 
-**Observe:** the root certificate table; its SHA-256 fingerprint equals the one `setup` printed.
-Both identities are listed as *not enrolled*. *Say:* "This is the trust anchor. Each instance
+**Observe:** the **Trust anchor** card; its SHA-256 fingerprint equals the one `setup` printed.
+Both identities are listed as *Not enrolled yet*. *Say:* "This is the trust anchor. Each instance
 already has a copy of this root certificate, put there by `setup`. They will never download it."
 
 ## 2. Instance A starts, enrolls and gets its certificate
@@ -38,9 +38,9 @@ uv run cipherlink instance ahmad
 
 Open <http://127.0.0.1:8001>.
 
-**Observe in Ahmad's *Protocol activity*:** *No local certificate found: enrolling with the CA*,
+**Observe in Ahmad's *What's happening* log:** *No local certificate found: enrolling with the CA*,
 *Generating RSA-2048 key pair*, *Created CSR for 'ahmad'*, *Certificate … verified and stored*.
-The header turns green: "Certificate valid · 2 min left". *Say:* "Ahmad generated her own key
+The header chip turns green: "Certificate valid · 2 min left". *Say:* "Ahmad generated her own key
 pair. Only the public key went to the CA, inside the CSR, signed to prove she holds the private
 key. The CA authorized the request by checking an HMAC of the CSR keyed by her enrollment token."
 
@@ -58,9 +58,9 @@ holds just the CA's own key. (Do not display the key contents.)
 
 ## 4. Certificate retrieval and verification
 
-In Ahmad's page choose recipient `martin` and click **Verify recipient's certificate**.
+In Ahmad's page choose Martin under **Talking with** and click **Check certificate**.
 
-**Observe:** a green notice (issuer, serial, expiry) and activity lines *Requesting the
+**Observe:** a "Checked at …" line saying who signed the certificate and when it expires, and activity lines *Requesting the
 certificate of 'martin' from the CA* and *Certificate of 'martin' verified: CA signature, validity
 period, identity, key usage*. *Say:* "Ahmad obtained Martin's certificate from the CA and checked it
 against the root she already trusted: signature, that it names Martin, that it is within its dates,
@@ -76,7 +76,7 @@ encrypted it to 'martin' with RSA-OAEP, signed the handshake*, *Secure session �
 HTTP POST*. Expand **What travelled over HTTP** under the message: it shows `iv`, `ciphertext` and
 `tag`, and **not** the text.
 
-**Observe on Martin:** the message appears on the left as "ahmad → you · MAC verified, decrypted";
+**Observe on Martin:** the message appears on the left, marked "Integrity checked, then decrypted";
 his log shows *Incoming handshake*, certificate verification of **Ahmad**, *Handshake signature
 verified*, *Decrypted the session key*, and *Message #1 from 'ahmad': MAC verified, decrypted*.
 
@@ -107,7 +107,7 @@ Not decrypted.* *Say:* "The MAC is checked before anything is decrypted."
 
 ## 8. Certificate expiry and renewal
 
-Certificates last 120 s (plus a 30 s clock allowance). Wait until the header pills on both pages
+Certificates last 120 s (plus a 30 s clock allowance). Wait until the header chips on both pages
 turn amber: **Certificate expired**. The CA page shows state **expired**.
 
 In Ahmad's page, type `Are you still there?` and send.
@@ -121,13 +121,13 @@ The CA page shows ahmad's history: `enrollment`, `renewal`.
 *Say:* "Ahmad renewed her own certificate because she noticed it had expired. But she refuses to
 talk to Martin until Martin's certificate is valid too. An expired certificate is not trusted."
 
-Now in **Martin's** page click **Request renewal**. His pill turns green and the CA page shows
-`renewal` for him. Click **Encrypt & send** again on Ahmad's page (the text is still there). It is
+Now in **Martin's** page click **Renew certificate**. His chip turns green and the CA page shows
+`renewal` for him. Click **Send** again on Ahmad's page (the text is still there). It is
 delivered. (Be quick: the new certificates also last about two minutes.)
 
 ## 9. Invalid certificate rejection
 
-Run these while both certificates are valid; if not, click *Request renewal* on both pages first.
+Run these while both certificates are valid; if not, click **Renew certificate** on both pages first.
 They corrupt the signature on Martin's certificate **as stored at the CA**, as a forging attacker or a
 faulty CA would.
 
@@ -135,9 +135,9 @@ faulty CA would.
 uv run cipherlink demo tamper martin
 ```
 
-In Ahmad's page click **Close secure session**, then **Verify recipient's certificate**.
+In Ahmad's page click **End session**, then **Check certificate**.
 
-**Observe:** a red notice `certificate of 'martin' rejected: CA signature on the certificate is
+**Observe:** a red line `certificate of 'martin' rejected: CA signature on the certificate is
 invalid (forged, altered, or from another CA) [invalid_signature]`. Sending a message gives the same
 error and nothing reaches Martin. *Say:* "The CA's signature did not verify against the trusted root,
 so the certificate was rejected and the key exchange never started."
@@ -148,12 +148,12 @@ Repair it:
 uv run cipherlink demo restore martin
 ```
 
-Verify again: it succeeds.
+Click **Check certificate** again: it succeeds.
 
 ## 10. CA unavailable (optional)
 
-With an open session, stop the CA (Ctrl+C in its terminal). The CA pill turns red: *CA
-unreachable*. Messages on the **existing session** still work. Click **Close secure session** and
+With an open session, stop the CA (Ctrl+C in its terminal). The CA chip turns red: *Certificate
+Authority unreachable*. Messages on the **existing session** still work. Click **End session** and
 send again: the error is `ca_unavailable`, and nothing is sent. Start the CA again
 (`uv run cipherlink ca --validity 120`); sending works. *Say:* "Without the CA nobody can start a new
 session, because nothing could be verified. Already-authenticated sessions keep going."
