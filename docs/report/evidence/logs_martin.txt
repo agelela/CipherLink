@@ -1,0 +1,6 @@
+11:39:24  Incoming handshake claiming to be from 'ahmad'
+11:39:24  Requesting the certificate of 'ahmad' from the CA
+11:39:24  Certificate of 'ahmad' verified: CA signature, validity period, identity, key usage
+11:39:24  Handshake signature verified against 'ahmad's certified key
+11:39:24  Decrypted the session key; session d94688e1… open with 'ahmad'
+11:39:24  Message #1 from 'ahmad': MAC verified, decrypted

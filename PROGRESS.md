@@ -40,3 +40,8 @@ decisions), run `uv sync` then `uv run pytest -q`, and continue from the first u
 - Rewrote `securemsg/instance/static/{index.html,style.css,app.js}` and `securemsg/ca/static/index.html`. No backend, API, crypto or test changes.
 - CA page is self-contained (inline CSS/JS copy of the tokens) because the CA has no static-file route.
 - Verified in browser: desktop/phone widths (no horizontal scroll), draft/selection/focus survive polling, Enter/Shift+Enter, send success/error, CA down, peer down, expiry + renewal, CA history disclosure persistence. 332 tests pass, Ruff clean.
+
+## Academic report (2026-12-20)
+- Task: spec-compliant report -> output/pdf/SecureMsg-Report.pdf; source in docs/report/. Do not modify implementation.
+- Audit of code done; next: evidence (tests, capture run, screenshots), then write.
+- Report DONE: output/pdf/SecureMsg-Report.pdf (32 pages); rebuild with docs/report/build_report.py. Not committed.
