@@ -1,8 +1,3 @@
-"""The complete system as real processes: one CA and two instances, talking over real HTTP.
-
-Nothing is mocked or simulated. Each service is a separate `python -m cipherlink ...` process.
-"""
-
 import json
 import socket
 import subprocess
@@ -17,7 +12,6 @@ UI = {"x-cipherlink-ui": "1"}
 
 
 def free_ports(count: int) -> int:
-    """Find `count` consecutive free ports and return the first."""
     while True:
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))
@@ -52,7 +46,7 @@ class System:
         return subprocess.run(
             [sys.executable, "-m", "cipherlink", "--data", str(self.data), *args],
             capture_output=True, text=True, timeout=120, check=False,
-        )  # fmt: skip
+        )
 
     def url(self, name: str) -> str:
         return f"http://127.0.0.1:{self.ports[name]}"
@@ -63,7 +57,7 @@ class System:
         self.procs[name] = subprocess.Popen(
             [sys.executable, "-m", "cipherlink", "--data", str(self.data), *args],
             stdout=log, stderr=subprocess.STDOUT,
-        )  # fmt: skip
+        )
         self.wait_healthy(name)
 
     def stop(self, name: str) -> None:
@@ -154,7 +148,7 @@ def test_the_ca_never_received_a_private_key_and_holds_no_instance_keys(system):
     ca_files = "".join(
         p.read_text(errors="ignore") for p in (system.data / "ca").glob("*") if p.is_file()
     )
-    assert ca_files.count("BEGIN PRIVATE KEY") == 1  # the CA's own key and nothing else
+    assert ca_files.count("BEGIN PRIVATE KEY") == 1
     ahmad_key = (system.data / "ahmad" / "private.key").read_text()
     assert ahmad_key.strip().splitlines()[1] not in ca_files
 
@@ -216,7 +210,6 @@ def test_gui_is_served_and_local_only(system):
     page = system.http.get(system.url("ahmad") + "/")
     assert page.status_code == 200 and "CipherLink" in page.text
     assert system.http.get(system.url("ahmad") + "/static/app.js").status_code == 200
-    # A request that names a different host (DNS rebinding) must be refused.
     refused = system.http.get(system.url("ahmad") + "/ui/api/state", headers={"host": "evil.test"})
     assert refused.status_code == 403
 
@@ -255,9 +248,7 @@ def test_ca_unavailability(system):
     assert system.send("ahmad", "martin", "session is open").status_code == 201
     system.stop("ca")
     try:
-        # An established session keeps working: it was authenticated while the CA was up.
         assert system.send("ahmad", "martin", "still works").status_code == 201
-        # But no new session can be started, and nothing is trusted without the CA.
         system.ui("ahmad", "end-session", peer="martin")
         response = system.send("ahmad", "martin", "must not be sent")
         assert (response.status_code, error_code(response)) == (503, "ca_unavailable")
@@ -279,12 +270,9 @@ def test_instance_restart_keeps_identity_and_reconnects(system):
     cert_after = system.wait_certificate("martin")
     assert (
         cert_after["certificate"]["serial"] == cert_before["certificate"]["serial"]
-    )  # no re-enroll
+    )
     assert system.send("ahmad", "martin", "after martin restarted").status_code == 201
     assert system.inbox("martin")[-1]["text"] == "after martin restarted"
-
-
-# --- expiry and renewal with a real, short certificate lifetime ----------------------------
 
 
 @pytest.fixture(scope="module")
@@ -302,18 +290,15 @@ def test_certificate_expiry_renewal_and_rejection_of_an_expired_peer(short_lived
     first = s.wait_certificate("ahmad")["certificate"]
     assert s.send("ahmad", "martin", "before expiry").status_code == 201
 
-    time.sleep(15)  # both certificates (14 s) expire now
+    time.sleep(15)
     assert s.http.get(s.url("ahmad") + "/certificate/status").json()["state"] == "expired"
     assert s.http.get(s.url("martin") + "/certificate/status").json()["state"] == "expired"
 
-    # Ahmad renews before sending (her certificate is expired), but Martin has not renewed.
-    # So Ahmad must refuse to talk to Martin, and nothing is delivered.
     response = s.send("ahmad", "martin", "to an expired peer")
     assert (response.status_code, error_code(response)) == (403, "certificate_expired")
     renewed = s.http.get(s.url("ahmad") + "/certificate/status").json()
     assert renewed["state"] == "valid" and renewed["certificate"]["serial"] != first["serial"]
 
-    # Martin renews himself, and the conversation resumes.
     assert s.ui("martin", "renew").status_code == 200
     assert s.send("ahmad", "martin", "after renewal").status_code == 201
     assert [m["text"] for m in s.inbox("martin")] == ["before expiry", "after renewal"]
@@ -330,7 +315,7 @@ def test_restart_with_an_expired_certificate_renews_at_startup(short_lived):
     s.stop("martin")
     time.sleep(15)
     s.start("martin")
-    status = s.wait_certificate("martin", "valid")  # initialization noticed and renewed it
+    status = s.wait_certificate("martin", "valid")
     assert status["certificate"]["identity"] == "martin"
     history = next(
         i

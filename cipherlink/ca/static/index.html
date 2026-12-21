@@ -6,11 +6,6 @@
   <meta name="color-scheme" content="dark">
   <title>CipherLink Certificate Authority</title>
   <style>
-    /*
-      The CA is served without a static-file route, so this page is self-contained.
-      The :root tokens and the chip / button / disclosure styles below are a copy of the
-      ones in cipherlink/instance/static/style.css. Keep the two in step.
-    */
     :root {
       color-scheme: dark;
       --paper: #171512; --surface: #211e1a; --sunken: #1b1915;
@@ -38,7 +33,6 @@
     .visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     .icon { width: 1.05em; height: 1.05em; flex: none; vertical-align: -0.15em; }
 
-    /* top bar */
     .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px clamp(16px, 3vw, 32px); background: var(--surface); border-bottom: 1px solid var(--line); }
     .identity { display: flex; align-items: center; gap: 14px; min-width: 0; }
     .mark { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
@@ -56,7 +50,6 @@
 
     .banner { padding: 10px clamp(16px, 3vw, 32px); background: var(--danger-soft); color: var(--danger); border-bottom: 1px solid var(--danger-line); font-size: 0.9375rem; }
 
-    /* layout */
     main { max-width: 1080px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px) 40px; display: grid; gap: 24px; }
     .intro { color: var(--ink-2); max-width: 46rem; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
@@ -65,7 +58,6 @@
     .card-head p { color: var(--ink-2); font-size: 0.9375rem; max-width: 46rem; }
     code { font: 0.8125rem/1.5 var(--font-mono); padding: 1px 6px; border-radius: 6px; background: var(--sunken); border: 1px solid var(--line); }
 
-    /* trust anchor */
     .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; font-size: 0.9375rem; }
     .facts dt { color: var(--ink-3); }
     .facts dd { overflow-wrap: anywhere; }
@@ -82,7 +74,6 @@
     .remove-btn { color: var(--danger); }
     .copy-status { font-size: 0.875rem; color: var(--accent-strong); min-height: 1.3em; }
 
-    /* identities */
     .table-wrap { margin: 0 -22px -22px; }
     table { width: 100%; border-collapse: collapse; }
     caption { text-align: left; }
@@ -107,7 +98,6 @@
       .btn { transition: background-color 0.12s ease; }
     }
 
-    /* small screens: each identity becomes its own block with labelled rows */
     @media (max-width: 760px) {
       .card { padding: 18px; }
       .table-wrap { margin: 0 -18px -18px; }
@@ -189,7 +179,6 @@
   <script>
     "use strict";
 
-    // Text from the server is only ever inserted with textContent / createTextNode.
     const $ = (id) => document.getElementById(id);
     const SVG_NS = "http://www.w3.org/2000/svg";
     const CIRCLE = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z";
@@ -252,15 +241,12 @@
       "not enrolled": { tone: "neutral", icon: "dotOff", label: "Not enrolled yet" },
     };
 
-    /* ---- trust anchor ---- */
-
     let rootKey = "";
     let copyTimer = null;
 
     function renderRoot(root) {
       const key = root.fingerprint + root.serial + root.not_after;
       const facts = $("root-facts");
-      // The expiry's relative wording ticks, so update just that text in place.
       if (rootKey === key) { $("root-expiry").textContent = `${when(root.not_after)} (${relative(root.not_after)})`; return; }
       rootKey = key;
       facts.replaceChildren();
@@ -286,7 +272,6 @@
           await navigator.clipboard.writeText(root.fingerprint);
           status.textContent = "Copied";
         } catch {
-          // Clipboard access can be blocked; select the text so it can be copied by hand.
           const range = document.createRange();
           range.selectNodeContents(code);
           getSelection().removeAllRanges();
@@ -299,9 +284,7 @@
       add("SHA-256 fingerprint", print);
     }
 
-    /* ---- identities ---- */
-
-    const rows = new Map(); // identity -> { tr, cells } so open <details> survive each refresh
+    const rows = new Map();
 
     function buildRow(identity) {
       const tr = el("tr");
@@ -342,7 +325,7 @@
 
       if (row.historyLength !== entry.history.length) {
         row.historyLength = entry.history.length;
-        const wasOpen = Boolean(row.history.querySelector("details")?.open); // keep it open if it was
+        const wasOpen = Boolean(row.history.querySelector("details")?.open);
         if (entry.history.length === 0) {
           row.history.replaceChildren(el("span", "none", "No certificates issued"));
         } else {
@@ -399,7 +382,7 @@
         },
       });
       let body = {};
-      try { body = await response.json(); } catch { /* handled by the status below */ }
+      try { body = await response.json(); } catch {  }
       if (!response.ok) {
         throw new Error(body.error?.message || `Request failed (${response.status})`);
       }
@@ -451,8 +434,6 @@
         setAdminBusy(false);
       }
     });
-
-    /* ---- refresh ---- */
 
     let failures = 0;
     let refreshing = false;

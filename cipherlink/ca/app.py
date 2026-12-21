@@ -1,5 +1,3 @@
-"""HTTP API of the Certificate Authority."""
-
 import base64
 import binascii
 import threading
@@ -27,7 +25,6 @@ class IdentityRequest(BaseModel):
 
 
 def local_admin_only(request: Request) -> None:
-    """Restrict CA identity changes to this computer and protect them from cross-site forms."""
     client = request.client.host if request.client else None
     if client not in LOOPBACK_CLIENTS or request.url.hostname not in LOOPBACK_HOSTNAMES:
         raise AppError(403, "local_only", "identity administration is only available locally")
@@ -36,7 +33,6 @@ def local_admin_only(request: Request) -> None:
 
 
 def _start_instance_service(app: FastAPI, identity: str, port: int) -> str:
-    """Start a new local instance and wait for its first certificate enrollment."""
     import httpx
     import uvicorn
 
@@ -97,7 +93,7 @@ def _stop_managed_instance(app: FastAPI, identity: str) -> None:
 
 
 class EnrollRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")  # e.g. a stray "private_key" field is refused
+    model_config = ConfigDict(extra="forbid")
 
     csr: str = Field(min_length=1, max_length=20_000)
     proof: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -119,8 +115,6 @@ def create_app(ca: CertificateAuthority) -> FastAPI:
     app.state.identity_admin_lock = threading.Lock()
     install_error_handlers(app)
 
-    # Handlers are plain `def`: FastAPI runs them in a thread pool, so RSA work
-    # does not block the event loop.
 
     @app.get("/health")
     def health():

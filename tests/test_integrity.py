@@ -1,5 +1,3 @@
-"""SHA-256, HMAC and HKDF against published vectors, and Encrypt-then-MAC behaviour."""
-
 import hashlib
 import hmac
 
@@ -45,7 +43,7 @@ def test_sha256_matches_hashlib_at_every_padding_boundary():
         (b"\xaa" * 131, b"Test Using Larger Than Block-Size Key - Hash Key First",
          "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54"),
     ],
-)  # fmt: skip
+)
 def test_hmac_rfc4231_vectors(key, data, mac):
     assert hmac_sha256(key, data) == h(mac)
 

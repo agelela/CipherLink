@@ -1,8 +1,3 @@
-"""An instance's own identity: key pair, certificate, enrollment and renewal.
-
-Also the client side of certificate retrieval + verification for peers.
-"""
-
 import base64
 import logging
 import threading
@@ -28,7 +23,7 @@ class Config:
     host: str
     port: int
     ca_url: str
-    peers: dict[str, str]  # peer identity -> base URL
+    peers: dict[str, str]
     enrollment_token: str
     session_lifetime: int = 600
 
@@ -53,8 +48,6 @@ class Config:
 
 
 class Activity:
-    """Human-readable log of protocol steps, shown in the GUI. Never receives secrets."""
-
     def __init__(self):
         self._events: deque[dict] = deque(maxlen=300)
         self._lock = threading.Lock()
@@ -73,7 +66,6 @@ class Activity:
 
 
 def error_from_response(response) -> tuple[str, str]:
-    """Extract (code, message) from another service's error response."""
     try:
         error = response.json()["error"]
         return str(error["code"]), str(error["message"])
@@ -90,7 +82,6 @@ class Identity:
         self.activity = activity
         self._lock = threading.Lock()
         self._key: rsa.PrivateKey | None = None
-        # The trust anchor comes from local configuration. It is never downloaded.
         self.trust_anchor = storage.read_text(self.directory / "trusted_ca.crt")
         try:
             pki.read_unverified(self.trust_anchor)
@@ -122,10 +113,8 @@ class Identity:
                 self.activity.add("Key pair generated; private key stored locally", "ok")
         return self._key
 
-    # --- own certificate -----------------------------------------------------------------
 
     def status(self) -> dict:
-        """State of our own certificate: missing, valid, expired or invalid. No side effects."""
         if not self._cert_path.exists():
             return {"state": "missing", "detail": "no certificate is stored", "certificate": None}
         details = None
@@ -142,7 +131,6 @@ class Identity:
         return {"state": "valid", "detail": "signed by the trusted CA", "certificate": details}
 
     def ensure_certificate(self) -> pki.CertificateInfo:
-        """Return our valid certificate, enrolling or renewing first if that is needed."""
         with self._lock:
             status = self.status()
             state = status["state"]
@@ -217,7 +205,6 @@ class Identity:
         self._accept_issued(response)
 
     def _accept_issued(self, response) -> None:
-        """Verify what the CA returned before storing it."""
         try:
             text = response.json()["certificate"]
             info = pki.verify_certificate(text, self.trust_anchor, self.name)
@@ -232,13 +219,8 @@ class Identity:
         storage.write_text(self._cert_path, text)
         self.activity.add(f"Certificate {info.serial[:12]}… verified and stored", "ok")
 
-    # --- peers' certificates -------------------------------------------------------------
 
     def fetch_peer_certificate(self, peer: str) -> pki.CertificateInfo:
-        """Retrieve `peer`'s certificate from the CA and fully verify it.
-
-        This is the only way the rest of the code obtains another party's public key.
-        """
         if not pki.valid_identity(peer):
             raise AppError(400, "invalid_identity", "invalid identity name")
         self.activity.add(f"Requesting the certificate of '{peer}' from the CA")

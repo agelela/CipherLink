@@ -1,14 +1,3 @@
-"""Key establishment and encrypted messaging between two instances.
-
-One session per direction. To send to B for the first time, A:
-  1. fetches and verifies B's certificate,
-  2. draws a random 32-byte master secret and encrypts it to B's certified key (RSA-OAEP),
-  3. signs the whole handshake with A's private key and POSTs it to B.
-B fetches and verifies A's certificate, checks the signature, decrypts the master secret
-and answers with a signature plus an HMAC proving it recovered the same secret.
-Both sides then derive the same AES and HMAC keys with HKDF.
-"""
-
 import base64
 import binascii
 import json
@@ -28,12 +17,11 @@ from ..errors import AppError
 from .identity import Activity, Identity, error_from_response
 
 PROTOCOL_VERSION = 1
-HANDSHAKE_MAX_CLOCK_DIFFERENCE = 60  # seconds
+HANDSHAKE_MAX_CLOCK_DIFFERENCE = 60
 MAX_MESSAGE_CHARS = 10_000
 
 
 def canonical(fields: dict) -> bytes:
-    """One unambiguous byte encoding of a dict, so both sides sign and MAC the same bytes."""
     return json.dumps(fields, sort_keys=True, separators=(",", ":")).encode()
 
 
@@ -58,7 +46,6 @@ def accept_signed_bytes(handshake: dict) -> bytes:
 
 
 def message_header(payload: dict) -> bytes:
-    """The cleartext fields of a message. They are covered by the MAC as associated data."""
     return canonical(
         {k: payload[k] for k in ("version", "session_id", "sender", "recipient", "seq")}
     )
@@ -70,8 +57,8 @@ class Session:
     peer: str
     enc_key: bytes = field(repr=False)
     mac_key: bytes = field(repr=False)
-    expires_at: float  # unix time; never later than either certificate's expiry
-    seq: int = 0  # outbound: last number sent. inbound: highest number accepted.
+    expires_at: float
+    seq: int = 0
     lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     @property
@@ -86,14 +73,13 @@ class Messenger:
         self.name = identity.name
         self.http = http
         self.activity = activity
-        self._outbound: dict[str, Session] = {}  # peer -> session we initiated
-        self._inbound: dict[str, Session] = {}  # session_id -> session a peer initiated
-        self._seen_handshakes: dict[str, float] = {}  # session_id -> forget after
+        self._outbound: dict[str, Session] = {}
+        self._inbound: dict[str, Session] = {}
+        self._seen_handshakes: dict[str, float] = {}
         self._state_lock = threading.Lock()
         self._send_locks: dict[str, threading.Lock] = {}
         self._history: list[dict] = []
 
-    # --- sending -------------------------------------------------------------------------
 
     def send(self, peer: str, text: str) -> dict:
         if peer not in self.config.peers:
@@ -111,7 +97,7 @@ class Messenger:
 
         with self._state_lock:
             lock = self._send_locks.setdefault(peer, threading.Lock())
-        with lock:  # keeps sequence numbers in order when two sends race
+        with lock:
             if peer not in self.config.peers:
                 raise AppError(404, "unknown_peer", f"'{peer}' is not a configured recipient")
             self.identity.ensure_certificate()
@@ -123,7 +109,6 @@ class Messenger:
             try:
                 return self._transmit(peer, session, text, plaintext)
             except _SessionGone:
-                # The peer restarted or expired the session: authenticate again, once.
                 self.activity.add(f"'{peer}' no longer has our session: new handshake", "warn")
                 with self._state_lock:
                     self._outbound.pop(peer, None)
@@ -240,7 +225,6 @@ class Messenger:
             self.activity.add(f"Session with '{peer}' closed; the next message will re-verify")
 
     def forget_peer(self, peer: str) -> None:
-        """Drop all local session state when a peer is removed or its endpoint changes."""
         with self._state_lock:
             outbound_removed = self._outbound.pop(peer, None) is not None
             inbound_ids = [
@@ -261,7 +245,6 @@ class Messenger:
                 if not session.expired
             }
 
-    # --- receiving -----------------------------------------------------------------------
 
     def accept_handshake(self, handshake: dict) -> dict:
         sender, session_id = handshake["sender"], handshake["session_id"]
@@ -369,7 +352,6 @@ class Messenger:
                 raise AppError(
                     400, "decryption_failed", "the message could not be decrypted"
                 ) from None
-            # Checked only after the MAC, so a forged number cannot advance the counter.
             if payload["seq"] <= session.seq:
                 self.activity.add(
                     f"Replayed message #{payload['seq']} from '{session.peer}' rejected", "error"
@@ -389,7 +371,6 @@ class Messenger:
         self._record("received", session.peer, text, payload)
         return {"status": "delivered", "seq": payload["seq"]}
 
-    # --- history for the GUI -------------------------------------------------------------
 
     def _record(self, direction: str, peer: str, text: str, wire: dict) -> dict:
         with self._state_lock:

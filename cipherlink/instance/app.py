@@ -1,5 +1,3 @@
-"""HTTP API of a messaging instance: peer-facing routes plus the local GUI."""
-
 import logging
 import threading
 from contextlib import asynccontextmanager
@@ -64,11 +62,9 @@ class PeerRequest(BaseModel):
 
 
 def local_only(request: Request) -> None:
-    """Guard for the GUI's API, which can read plaintext and send as this identity."""
     client = request.client.host if request.client else None
     if client not in LOOPBACK_CLIENTS or request.url.hostname not in LOOPBACK_HOSTNAMES:
         raise AppError(403, "local_only", "this interface is only available on this computer")
-    # A custom header cannot be added by a cross-site form, which blocks CSRF.
     if request.method != "GET" and request.headers.get("x-cipherlink-ui") != "1":
         raise AppError(403, "local_only", "missing GUI request header")
 
@@ -84,7 +80,6 @@ def create_app(directory: Path, http=None, initialize_on_startup: bool = True) -
     identity_removed = False
 
     def refresh_peer_config() -> bool:
-        """Reload the local peer list after CA-side identity changes."""
         nonlocal config, identity_removed
         with config_lock:
             if identity_removed:
@@ -127,7 +122,6 @@ def create_app(directory: Path, http=None, initialize_on_startup: bool = True) -
             return True
 
     def initialize() -> None:
-        """Startup check: generate keys if needed, then enroll or renew if needed."""
         try:
             identity.ensure_certificate()
         except AppError as exc:
@@ -154,7 +148,6 @@ def create_app(directory: Path, http=None, initialize_on_startup: bool = True) -
             status_code=500,
         )
 
-    # --- routes used by peers ------------------------------------------------------------
 
     @app.get("/health")
     def health():
@@ -186,7 +179,6 @@ def create_app(directory: Path, http=None, initialize_on_startup: bool = True) -
             raise AppError(410, "identity_removed", "this identity has been removed")
         return messenger.accept_message(body.model_dump())
 
-    # --- routes used by this instance's own GUI -------------------------------------------
 
     ui = APIRouter(prefix="/ui/api", dependencies=[Depends(local_only)], include_in_schema=False)
 

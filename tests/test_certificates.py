@@ -1,5 +1,3 @@
-"""X.509 / CSR handling and every branch of certificate verification."""
-
 from datetime import timedelta
 
 import pytest

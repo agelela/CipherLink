@@ -1,16 +1,10 @@
 "use strict";
 
-// Everything on this page comes from this instance's own backend (/ui/api/*).
-// Text that came from the network or from the server is only ever inserted with
-// textContent / createTextNode, never as HTML.
-
 const $ = (id) => document.getElementById(id);
 const SVG_NS = "http://www.w3.org/2000/svg";
 const POLL_MS = 1500;
-const COUNT_FROM = 8000; // show the character counter once a message gets this long
+const COUNT_FROM = 8000;
 const MAX_CHARS = 10000;
-
-/* ---------- small helpers ---------- */
 
 const CIRCLE = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z";
 const ICONS = {
@@ -79,8 +73,6 @@ function relative(iso) {
 const nearBottom = (node) => node.scrollHeight - node.scrollTop - node.clientHeight < 48;
 const scrollToBottom = (node) => { node.scrollTop = node.scrollHeight; };
 
-/* ---------- state ---------- */
-
 const ui = {
   state: null,
   loaded: false,
@@ -88,11 +80,11 @@ const ui = {
   failures: 0,
   peerSig: "",
   peerUrls: {},
-  action: null, // "renew" | "verify" | "end" while one is running
+  action: null,
   sending: false,
-  verify: {}, // peer -> result of the last "Check certificate" on this page
+  verify: {},
   seen: { messages: new Set(), activity: new Set() },
-  sigs: new Map(), // element id -> last rendered signature, to skip identical re-renders
+  sigs: new Map(),
   statusTimer: null,
 };
 
@@ -103,8 +95,6 @@ function changed(key, signature) {
 }
 
 const selectedPeer = () => (ui.state ? ui.state.peers.find((p) => p.identity === $("recipient").value) : null);
-
-/* ---------- talking to the backend ---------- */
 
 async function api(path, options = {}) {
   const init = { method: options.method || "GET", headers: {} };
@@ -130,8 +120,6 @@ async function api(path, options = {}) {
   }
   return data;
 }
-
-/* ---------- plain-language errors ---------- */
 
 const CERT_CODES = new Set([
   "certificate_expired", "invalid_signature", "untrusted_certificate", "identity_mismatch",
@@ -189,15 +177,11 @@ function fillNotice(box, tone, iconName, { title, text, code }, onDismiss) {
   box.hidden = false;
 }
 
-/* ---------- chips ---------- */
-
 function setChip(chip, tone, iconName, text) {
   if (!changed(chip.id, tone + iconName + text)) return;
   chip.dataset.tone = tone;
   chip.replaceChildren(icon(iconName), el("span", "", text));
 }
-
-/* ---------- rendering ---------- */
 
 function renderHeader(s) {
   const name = nice(s.identity);
@@ -242,8 +226,6 @@ function renderCertificate(s) {
   }
   $("cert-note").textContent = note;
 
-  // Rebuild the details only when the certificate itself changes, so someone selecting or
-  // copying a fingerprint isn't interrupted. Only the "in N min" wording ticks in place.
   const facts = $("cert-facts");
   const x = c.certificate;
   if (changed("cert-facts", JSON.stringify(x))) {
@@ -275,7 +257,7 @@ function syncPeers(peers) {
   }
   const signature = peers.map((p) => `${p.identity}:${p.url}`).join("|");
   ui.peerUrls = nextUrls;
-  if (signature === ui.peerSig) return; // never rebuild the list, or reset the choice, unless it really changed
+  if (signature === ui.peerSig) return;
   const previous = select.value;
   select.replaceChildren(
     ...peers.map((p) => {
@@ -501,8 +483,6 @@ async function refresh() {
   }
 }
 
-/* ---------- sending ---------- */
-
 function setStatus(text, tone = "", clearAfter = 0) {
   const box = $("send-status");
   clearTimeout(ui.statusTimer);
@@ -542,7 +522,6 @@ async function send() {
   updateControls();
   try {
     await api("/send", { method: "POST", body: { recipient: peer, text } });
-    // Only clear the box if it still holds what was sent; never discard newer typing.
     if (ta.value.trim() === text) {
       ta.value = "";
       autosize();
@@ -560,8 +539,6 @@ async function send() {
     refresh();
   }
 }
-
-/* ---------- other actions ---------- */
 
 async function runAction(kind, work) {
   if (ui.action) return;
@@ -620,8 +597,6 @@ $("verify-btn").addEventListener("click", () => runAction("verify", async () => 
   ui.sigs.delete("trust");
   if (ui.state) renderConversationHead(ui.state);
 }));
-
-/* ---------- wiring ---------- */
 
 $("composer").addEventListener("submit", (event) => {
   event.preventDefault();

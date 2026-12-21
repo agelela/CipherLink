@@ -1,8 +1,5 @@
-"""SHA-256 as specified in FIPS 180-4, implemented from scratch."""
-
 import struct
 
-# First 32 bits of the fractional parts of the cube roots of the first 64 primes.
 K = (
     0x428A2F98, 0x71374491, 0xB5C0FBCF, 0xE9B5DBA5, 0x3956C25B, 0x59F111F1, 0x923F82A4, 0xAB1C5ED5,
     0xD807AA98, 0x12835B01, 0x243185BE, 0x550C7DC3, 0x72BE5D74, 0x80DEB1FE, 0x9BDC06A7, 0xC19BF174,
@@ -12,12 +9,11 @@ K = (
     0xA2BFE8A1, 0xA81A664B, 0xC24B8B70, 0xC76C51A3, 0xD192E819, 0xD6990624, 0xF40E3585, 0x106AA070,
     0x19A4C116, 0x1E376C08, 0x2748774C, 0x34B0BCB5, 0x391C0CB3, 0x4ED8AA4A, 0x5B9CCA4F, 0x682E6FF3,
     0x748F82EE, 0x78A5636F, 0x84C87814, 0x8CC70208, 0x90BEFFFA, 0xA4506CEB, 0xBEF9A3F7, 0xC67178F2,
-)  # fmt: skip
+)
 
-# First 32 bits of the fractional parts of the square roots of the first 8 primes.
 H0 = (
     0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A, 0x510E527F, 0x9B05688C, 0x1F83D9AB, 0x5BE0CD19,
-)  # fmt: skip
+)
 
 MASK = 0xFFFFFFFF
 
@@ -27,7 +23,6 @@ def _rotr(x: int, n: int) -> int:
 
 
 def _compress(state: tuple[int, ...], block: bytes) -> tuple[int, ...]:
-    # Message schedule: 16 words from the block, expanded to 64.
     w = list(struct.unpack(">16I", block))
     for t in range(16, 64):
         s0 = _rotr(w[t - 15], 7) ^ _rotr(w[t - 15], 18) ^ (w[t - 15] >> 3)
@@ -48,8 +43,6 @@ def _compress(state: tuple[int, ...], block: bytes) -> tuple[int, ...]:
 
 
 def sha256(data: bytes) -> bytes:
-    """Return the 32-byte SHA-256 digest of `data`."""
-    # Padding: a 1 bit, zeros, then the message length in bits as a 64-bit integer.
     padded = data + b"\x80" + b"\x00" * ((55 - len(data)) % 64) + struct.pack(">Q", len(data) * 8)
     state = H0
     for i in range(0, len(padded), 64):

@@ -1,5 +1,3 @@
-"""AES-128 against FIPS 197 and NIST SP 800-38A, plus padding and IV behaviour."""
-
 import secrets
 
 import pytest
@@ -12,13 +10,13 @@ h = bytes.fromhex
 
 def test_sbox_known_values():
     assert aes.SBOX[0x00] == 0x63
-    assert aes.SBOX[0x53] == 0xED  # worked example in FIPS 197
+    assert aes.SBOX[0x53] == 0xED
     assert aes.SBOX[0xFF] == 0x16
     assert sorted(aes.SBOX) == list(range(256))
 
 
 def test_gf_multiplication():
-    assert aes.gf_mul(0x57, 0x83) == 0xC1  # FIPS 197 section 4.2
+    assert aes.gf_mul(0x57, 0x83) == 0xC1
     assert aes.gf_mul(0x57, 0x13) == 0xFE
 
 
@@ -29,7 +27,6 @@ def test_key_expansion_fips_appendix_a():
     assert keys[10] == h("d014f9a8c9ee2589e13f0cc8b6630ca6")
 
 
-# Intermediate values of round 1 from FIPS 197 Appendix B.
 START = list(h("193de3bea0f4e22b9ac68d2ae9f84808"))
 AFTER_SUB = list(h("d42711aee0bf98f1b8b45de51e415230"))
 AFTER_SHIFT = list(h("d4bf5d30e0b452aeb84111f11e2798e5"))
@@ -83,11 +80,11 @@ def test_nist_sp800_38a_cbc_vectors():
     plain = h(
         "6bc1bee22e409f96e93d7e117393172a" "ae2d8a571e03ac9c9eb76fac45af8e51"
         "30c81c46a35ce411e5fbc1191a0a52ef" "f69f2445df4f9b17ad2b417be66c3710"
-    )  # fmt: skip
+    )
     cipher = h(
         "7649abac8119b246cee98e9b12e9197d" "5086cb9b507219ee95db113a917678b2"
         "73bed6b8e3c1743b7116e69e22229516" "3ff1caa1681fac09120eca307586e1a7"
-    )  # fmt: skip
+    )
     assert aes.cbc_encrypt(plain, key, iv) == cipher
     assert aes.cbc_decrypt(cipher, key, iv) == plain
 

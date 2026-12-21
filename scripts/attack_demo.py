@@ -1,15 +1,3 @@
-"""Replay and forge messages against a running instance, to demonstrate integrity protection.
-
-Usage:  uv run python scripts/attack_demo.py [martin_port]
-
-It reads the last encrypted message that the instance received (the exact bytes that crossed
-the network; this needs no keys), then:
-  1. sends it again               -> expect 409 replay_detected
-  2. alters the tag and sequence  -> expect 401 integrity_failure
-  3. alters one ciphertext byte   -> expect 401 integrity_failure
-Nothing here has any key. It can only do what a network attacker could do.
-"""
-
 import base64
 import sys
 

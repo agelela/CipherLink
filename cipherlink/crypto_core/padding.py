@@ -1,12 +1,8 @@
-"""PKCS#7 padding (RFC 5652, section 6.3)."""
-
-
 class PaddingError(ValueError):
     pass
 
 
 def pad(data: bytes, block_size: int = 16) -> bytes:
-    """Append n bytes of value n. A full block is added if data is already aligned."""
     n = block_size - len(data) % block_size
     return data + bytes([n]) * n
 

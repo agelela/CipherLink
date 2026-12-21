@@ -1,5 +1,3 @@
-"""RSA and number theory. The `cryptography` library is used only as an independent reference."""
-
 import math
 
 import pytest
@@ -60,7 +58,7 @@ def test_primes_accepted(n):
 
 
 @pytest.mark.parametrize("n", [-7, 0, 1, 4, 561, 41041, 825265, (2**61 - 1) * (2**89 - 1)])
-def test_composites_rejected(n):  # 561, 41041 and 825265 are Carmichael numbers
+def test_composites_rejected(n):
     assert not mo.is_probable_prime(n)
 
 
@@ -152,7 +150,6 @@ def test_reference_oaep_decrypted_by_us(rsa_key):
 
 @pytest.mark.parametrize("message", [b"", b"hello", b"a" * 5000])
 def test_signature_is_identical_to_reference(rsa_key, message):
-    # PKCS#1 v1.5 signatures are deterministic, so the bytes must match exactly.
     expected = reference_private(rsa_key).sign(message, ref_padding.PKCS1v15(), hashes.SHA256())
     assert rsa.sign(rsa_key, message) == expected
 

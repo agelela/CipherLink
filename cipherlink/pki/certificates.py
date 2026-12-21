@@ -1,10 +1,3 @@
-"""Building, signing, parsing and verifying X.509 certificates and CSRs.
-
-Division of labour:
-  * asn1crypto turns Python values into DER bytes and back (encoding/parsing).
-  * crypto_core.rsa computes and checks every signature (the cryptography).
-"""
-
 import re
 import secrets
 from dataclasses import dataclass
@@ -19,14 +12,11 @@ from ..crypto_core import rsa
 from ..crypto_core.mathematical_operations import mod_inverse
 from ..crypto_core.sha256 import sha256
 
-SIGNATURE_ALGORITHM = "sha256_rsa"  # sha256WithRSAEncryption
+SIGNATURE_ALGORITHM = "sha256_rsa"
 MIN_KEY_BITS = 2048
 MAX_KEY_BITS = 4096
 CLOCK_SKEW = timedelta(seconds=30)
 IDENTITY_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
-
-
-# --- Errors: one class per reason a certificate or CSR can be refused ---------------------
 
 
 class CertificateError(Exception):
@@ -73,11 +63,11 @@ class InvalidCSR(Exception):
 class CertificateInfo:
     identity: str
     issuer: str
-    serial: str  # hexadecimal
+    serial: str
     not_before: datetime
     not_after: datetime
     public_key: rsa.PublicKey
-    fingerprint: str  # SHA-256 of the DER certificate, hexadecimal
+    fingerprint: str
 
     def is_expired(self, now: datetime | None = None) -> bool:
         return (now or utcnow()) > self.not_after
@@ -100,9 +90,6 @@ def utcnow() -> datetime:
 
 def valid_identity(identity: str) -> bool:
     return isinstance(identity, str) and bool(IDENTITY_PATTERN.fullmatch(identity))
-
-
-# --- Key encoding -------------------------------------------------------------------------
 
 
 def _public_key_info(key: rsa.PublicKey) -> asn1_keys.PublicKeyInfo:
@@ -165,16 +152,11 @@ def private_key_from_pem(text: str) -> rsa.PrivateKey:
         if key.p * key.q != key.n:
             raise ValueError
     except Exception:
-        # Deliberately no detail: the input is secret.
         raise ValueError("private key file is corrupted") from None
     return key
 
 
-# --- Creating CSRs and certificates -------------------------------------------------------
-
-
 def create_csr(identity: str, key: rsa.PrivateKey) -> str:
-    """Build a PKCS#10 request for `identity`, signed with `key` (proof of possession)."""
     info = asn1_csr.CertificationRequestInfo(
         {
             "version": "v1",
@@ -194,7 +176,6 @@ def create_csr(identity: str, key: rsa.PrivateKey) -> str:
 
 
 def verify_csr(text: str) -> tuple[str, rsa.PublicKey]:
-    """Return (identity, public key) if the CSR is well formed and its signature verifies."""
     try:
         kind, _, der = pem.unarmor(text.encode())
         if kind != "CERTIFICATE REQUEST":
@@ -314,16 +295,13 @@ def issue_certificate(
     )
 
 
-# --- Parsing and verification -------------------------------------------------------------
-
-
 def _load(text: str) -> asn1_x509.Certificate:
     try:
         kind, _, der = pem.unarmor(text.encode())
         if kind != "CERTIFICATE":
             raise ValueError
         certificate = asn1_x509.Certificate.load(der, strict=True)
-        certificate.native  # noqa: B018 - force full parsing now, so errors surface here
+        _ = certificate.native
     except Exception:
         raise MalformedCertificate("certificate could not be parsed") from None
     return certificate
@@ -346,7 +324,6 @@ def _info(certificate: asn1_x509.Certificate) -> CertificateInfo:
 
 
 def read_unverified(text: str) -> CertificateInfo:
-    """Parse a certificate for display or bookkeeping. Says nothing about whether to trust it."""
     return _info(_load(text))
 
 
@@ -375,12 +352,6 @@ def verify_certificate(
     now: datetime | None = None,
     allow_expired: bool = False,
 ) -> CertificateInfo:
-    """Fully verify an endpoint certificate against the locally configured root certificate.
-
-    Returns the certificate's details, including its public key, only if every check
-    passes; otherwise raises a CertificateError subclass naming the failed check.
-    `allow_expired` exists for one caller: the CA authenticating a renewal request.
-    """
     now = now or utcnow()
     root = _load(trust_anchor)
     root_info = _info(root)
@@ -388,7 +359,6 @@ def verify_certificate(
     _check_validity(root_info, now, "trusted root certificate")
 
     certificate = _load(text)
-    # 1. Issued by the CA we trust, and 2. really signed by its key.
     if certificate.issuer != root.subject:
         raise UntrustedCertificate("certificate was not issued by the trusted CA")
     try:
@@ -398,7 +368,6 @@ def verify_certificate(
             "CA signature on the certificate is invalid (forged, altered, or from another CA)"
         ) from None
 
-    # 3. An end-entity certificate, allowed to sign and to receive encrypted keys.
     constraints = certificate.basic_constraints_value
     if constraints is None or constraints["ca"].native:
         raise InvalidKeyUsage("certificate is not an end-entity certificate")
@@ -410,12 +379,10 @@ def verify_certificate(
         raise InvalidKeyUsage("certificate has an unrecognised critical extension")
 
     info = _info(certificate)
-    # 4. Belongs to the party we intended to talk to.
     if info.identity != expected_identity:
         raise IdentityMismatch(
             f"certificate belongs to '{info.identity}', but '{expected_identity}' was expected"
         )
-    # 5. Inside its validity period.
     try:
         _check_validity(info, now, f"certificate of '{info.identity}'")
     except CertificateExpired:

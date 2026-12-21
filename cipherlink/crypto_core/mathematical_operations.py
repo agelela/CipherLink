@@ -1,10 +1,7 @@
-"""Number theory used by RSA: gcd, modular inverse, modular exponentiation, primes."""
-
 import secrets
 
 
 def gcd(a: int, b: int) -> int:
-    """Greatest common divisor (Euclid: gcd(a, b) = gcd(b, a mod b))."""
     a, b = abs(a), abs(b)
     while b:
         a, b = b, a % b
@@ -12,7 +9,6 @@ def gcd(a: int, b: int) -> int:
 
 
 def extended_gcd(a: int, b: int) -> tuple[int, int, int]:
-    """Return (g, x, y) such that a*x + b*y = g = gcd(a, b)."""
     old_r, r = a, b
     old_x, x = 1, 0
     old_y, y = 0, 1
@@ -25,7 +21,6 @@ def extended_gcd(a: int, b: int) -> tuple[int, int, int]:
 
 
 def mod_inverse(a: int, m: int) -> int:
-    """Return x with a*x = 1 (mod m). It exists only when gcd(a, m) = 1."""
     if m <= 1:
         raise ValueError("modulus must be greater than 1")
     g, x, _ = extended_gcd(a % m, m)
@@ -35,13 +30,6 @@ def mod_inverse(a: int, m: int) -> int:
 
 
 def mod_exp(base: int, exponent: int, modulus: int) -> int:
-    """Compute base**exponent mod modulus by square-and-multiply.
-
-    Walk over the bits of the exponent from least to most significant. `base` is
-    squared at every step, and multiplied into the result when the bit is 1. This
-    takes O(log exponent) multiplications and never builds the huge full power.
-    Python's three-argument pow() is deliberately not used.
-    """
     if modulus <= 0:
         raise ValueError("modulus must be positive")
     if exponent < 0:
@@ -71,15 +59,9 @@ SMALL_PRIMES = _sieve(5000)
 
 
 def is_probable_prime(n: int, rounds: int = 40) -> bool:
-    """Miller-Rabin primality test.
-
-    Write n-1 = 2^s * d with d odd. For a prime n and any base a, either a^d = 1 or
-    a^(2^i * d) = -1 (mod n) for some i < s. A composite passes one random round with
-    probability at most 1/4, so 40 rounds give an error bound of 4^-40.
-    """
     if n < 2:
         return False
-    for p in SMALL_PRIMES:  # cheap trial division removes most candidates
+    for p in SMALL_PRIMES:
         if n == p:
             return True
         if n % p == 0:
@@ -100,18 +82,15 @@ def is_probable_prime(n: int, rounds: int = 40) -> bool:
             if x == n - 1:
                 break
         else:
-            return False  # a is a witness that n is composite
+            return False
     return True
 
 
 def generate_prime(bits: int) -> int:
-    """Return a random probable prime of exactly `bits` bits."""
     if bits < 16:
         raise ValueError("prime size too small")
     while True:
         candidate = secrets.randbits(bits)
-        # Top two bits set: the product of two such primes has exactly 2*bits bits.
-        # Lowest bit set: the candidate is odd.
         candidate |= (0b11 << (bits - 2)) | 1
         if is_probable_prime(candidate):
             return candidate

@@ -1,5 +1,3 @@
-"""Command line entry point for setup, identity management, CA, instance and demo commands."""
-
 import argparse
 import logging
 import shutil
@@ -12,7 +10,7 @@ from .identity_admin import add_identity, remove_identity
 from .pki import certificates as pki
 
 DEFAULT_DATA = Path("data")
-MARKER = ".cipherlink-data"  # lets `setup --force` refuse to delete a folder it did not create
+MARKER = ".cipherlink-data"
 
 
 def cmd_setup(args) -> int:
@@ -38,8 +36,6 @@ def cmd_setup(args) -> int:
     for name in names:
         token = ca.register_identity(name)
         directory = data / name
-        # Out-of-band trust provisioning: the root certificate is copied in here, once.
-        # Instances never download it from the network.
         storage.write_text(directory / "trusted_ca.crt", ca.certificate)
         storage.write_json(
             directory / "config.json",
@@ -115,15 +111,7 @@ def cmd_instance(args) -> int:
 
 
 def corrupt_signature(certificate_pem: str) -> str:
-    """Alter one character inside the CA's signature, the last 256 bytes of the certificate.
-
-    The certificate still parses, but its signature no longer verifies, which is the
-    "forged or altered certificate" case. Changing anything earlier could instead break
-    the encoding, which would demonstrate a different failure.
-    """
     lines = certificate_pem.splitlines()
-    # The last line is the END marker; the line before it is shorter and may hold padding.
-    # Three lines from the end is always whole base64 lines inside the signature.
     index = len(lines) - 3
     line = lines[index]
     lines[index] = line[:10] + ("A" if line[10] != "A" else "B") + line[11:]
@@ -131,7 +119,6 @@ def corrupt_signature(certificate_pem: str) -> str:
 
 
 def cmd_demo(args) -> int:
-    """Helpers that make the failure cases demonstrable. They edit only the CA's records."""
     path = Path(args.data) / "ca" / "registry.json"
     backup = Path(args.data) / "ca" / f"registry.{args.name}.backup.json"
     registry = storage.read_json(path)
@@ -159,7 +146,11 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
-    parser = argparse.ArgumentParser(prog="cipherlink", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="cipherlink",
+        description="Command line entry point for setup, identity management, "
+        "CA, instance and demo commands.",
+    )
     parser.add_argument("--data", default=str(DEFAULT_DATA), help="data folder (default: ./data)")
     sub = parser.add_subparsers(dest="command", required=True)
 

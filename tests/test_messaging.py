@@ -1,9 +1,3 @@
-"""Instances and the CA wired together in-process, through their real HTTP apps.
-
-Every request goes through FastAPI routing, validation and error handling; only the TCP
-socket is replaced. tests/test_integration.py repeats the main flows over real sockets.
-"""
-
 import base64
 import json
 import time
@@ -23,8 +17,6 @@ from cipherlink.pki import certificates as pki
 
 
 class FakeNetwork:
-    """Routes requests by host name to in-process apps, and records everything sent."""
-
     def __init__(self):
         self.clients: dict[str, TestClient] = {}
         self.down: set[str] = set()
@@ -119,9 +111,6 @@ def app_error(callable_, *args):
     return caught.value
 
 
-# --- the happy path -----------------------------------------------------------------------
-
-
 def test_a_to_b(world):
     world.send("ahmad", "martin", "hello martin")
     assert world.inbox("martin") == ["hello martin"]
@@ -173,7 +162,7 @@ def test_expired_session_triggers_new_handshake(world):
 
 def test_peer_restart_is_recovered(world):
     world.send("ahmad", "martin", "before")
-    world.start("martin")  # martin loses all in-memory sessions
+    world.start("martin")
     world.send("ahmad", "martin", "after")
     assert world.inbox("martin") == ["after"]
 
@@ -184,9 +173,6 @@ def test_session_never_outlives_a_certificate(world):
     world.send("ahmad", "martin", "x")
     session = world.apps["ahmad"].state.messenger._outbound["martin"]
     assert session.expires_at <= time.time() + 91
-
-
-# --- what goes over the wire --------------------------------------------------------------
 
 
 def test_plaintext_never_appears_in_traffic(world):
@@ -225,9 +211,6 @@ def test_enrollment_token_is_never_transmitted(world):
         assert world.apps[name].state.identity.config.enrollment_token not in wire
 
 
-# --- initialization and renewal -----------------------------------------------------------
-
-
 def test_startup_enrolls_when_no_certificate_exists(tmp_path, ca_key, rsa_key, other_rsa_key):
     w = World(tmp_path, ca_key, {"ahmad": rsa_key, "martin": other_rsa_key})
     identity = w.apps["ahmad"].state.identity
@@ -256,7 +239,7 @@ def test_startup_renews_an_expired_certificate(tmp_path, ca_key, rsa_key, other_
     w = World(tmp_path, ca_key, {"ahmad": rsa_key, "martin": other_rsa_key})
     w.ca.validity_seconds = -5
     with pytest.raises(Exception, match="unacceptable certificate"):
-        w.apps["ahmad"].state.identity.ensure_certificate()  # refuses to store a dead certificate
+        w.apps["ahmad"].state.identity.ensure_certificate()
     published = w.ca.get_certificate("ahmad")
     storage.write_text(w.dirs["ahmad"] / "certificate.crt", published)
     assert w.apps["ahmad"].state.identity.status()["state"] == "expired"
@@ -297,9 +280,6 @@ def test_rejected_renewal(world):
     storage.write_json(path, registry)
     error = app_error(world.apps["ahmad"].state.identity.renew_now)
     assert (error.status, error.code) == (403, "renewal_rejected")
-
-
-# --- peer certificate problems: each must abort before any key is sent --------------------
 
 
 def assert_send_aborted(world, expected_code):
@@ -353,9 +333,6 @@ def test_certificate_retrieval_failure(world):
     assert_send_aborted(world, "certificate_retrieval_failed")
 
 
-# --- availability -------------------------------------------------------------------------
-
-
 def test_ca_down_blocks_new_sessions(world):
     world.net.down.add("ca")
     error = app_error(world.send, "ahmad", "martin", "x")
@@ -396,12 +373,8 @@ def test_unknown_recipient(world):
     assert (error.status, error.code) == (404, "unknown_peer")
 
 
-# --- attacks on the handshake -------------------------------------------------------------
-
-
 @pytest.fixture
 def handshake(world):
-    """A genuine, correctly signed handshake from ahmad that martin has not seen yet."""
     captured = {}
     messenger = world.apps["ahmad"].state.messenger
 
@@ -500,12 +473,8 @@ def test_forged_handshake_answer_is_rejected_by_the_initiator(world):
     assert error.code == "key_exchange_failed" and "not signed by" in error.message
 
 
-# --- attacks on messages ------------------------------------------------------------------
-
-
 @pytest.fixture
 def payload(world):
-    """A genuine encrypted message from ahmad that martin has not received yet."""
     world.send("ahmad", "martin", "first")
     captured = {}
     messenger = world.apps["ahmad"].state.messenger
@@ -541,7 +510,7 @@ def test_tampered_message(world, payload, field):
 def test_tampered_sequence_number(world, payload):
     response = world.post("martin", "/messages", payload | {"seq": 999})
     assert (response.status_code, code(response)) == (401, "integrity_failure")
-    assert world.post("martin", "/messages", payload).status_code == 201  # counter did not move
+    assert world.post("martin", "/messages", payload).status_code == 201
 
 
 def test_tampered_sender(world, payload):
@@ -558,9 +527,6 @@ def test_message_on_expired_session(world, payload):
     world.apps["martin"].state.messenger._inbound[payload["session_id"]].expires_at = 0
     response = world.post("martin", "/messages", payload)
     assert (response.status_code, code(response)) == (409, "session_expired")
-
-
-# --- HTTP surface -------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("path", ["/messages", "/handshake"])

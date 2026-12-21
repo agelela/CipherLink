@@ -1,5 +1,3 @@
-"""The CA service: lifecycle, authorization, and its HTTP status codes."""
-
 import base64
 import time
 from datetime import timedelta
@@ -56,9 +54,6 @@ def code(response):
     return response.json()["error"]["code"]
 
 
-# --- initialization -----------------------------------------------------------------------
-
-
 def test_initialize_creates_key_and_self_signed_root(tmp_path):
     ca = CertificateAuthority.initialize(tmp_path / "ca")
     key = pki.private_key_from_pem(storage.read_text(tmp_path / "ca" / "ca.key"))
@@ -79,9 +74,6 @@ def test_corrupted_ca_key_refused(tmp_path, ca):
     storage.write_text(tmp_path / "ca.key", "junk")
     with pytest.raises(storage.StorageError, match="corrupted"):
         CertificateAuthority(tmp_path)
-
-
-# --- enrollment ---------------------------------------------------------------------------
 
 
 def test_successful_enrollment(ca, client, token, rsa_key):
@@ -134,7 +126,7 @@ def test_invalid_csr(client, token):
     "body",
     [{}, {"csr": "x"}, {"proof": "a" * 64}, {"csr": "x", "proof": "short"},
      {"csr": "x", "proof": "a" * 64, "private_key": "nope"}],
-)  # fmt: skip
+)
 def test_malformed_or_incomplete_enrollment_body(client, body):
     response = client.post("/enroll", json=body)
     assert (response.status_code, code(response)) == (400, "malformed_request")
@@ -143,9 +135,6 @@ def test_malformed_or_incomplete_enrollment_body(client, body):
 def test_body_that_is_not_json(client):
     response = client.post("/enroll", content=b"{{{", headers={"content-type": "application/json"})
     assert response.status_code == 400
-
-
-# --- retrieval ----------------------------------------------------------------------------
 
 
 def test_successful_retrieval(client, token, rsa_key):
@@ -172,9 +161,6 @@ def test_corrupted_registry_gives_clean_500(ca, client):
     (ca.directory / "registry.json").write_text("{broken")
     response = client.get("/certificates/ahmad")
     assert (response.status_code, code(response)) == (500, "ca_storage_error")
-
-
-# --- renewal ------------------------------------------------------------------------------
 
 
 @pytest.fixture
@@ -234,9 +220,6 @@ def test_renewal_signature_not_base64(client, issued):
 
 def test_renewal_missing_fields(client):
     assert client.post("/renew", json={"csr": "x"}).status_code == 400
-
-
-# --- status -------------------------------------------------------------------------------
 
 
 def test_health(client):

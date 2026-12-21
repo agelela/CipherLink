@@ -1,5 +1,3 @@
-"""Small helpers for local file storage: atomic writes and owner-only secrets."""
-
 import getpass
 import json
 import os
@@ -8,11 +6,10 @@ from pathlib import Path
 
 
 class StorageError(Exception):
-    """A stored file is missing or corrupted."""
+    pass
 
 
 def restrict_to_owner(path: Path) -> None:
-    """Best effort: make `path` readable and writable by the current user only."""
     if os.name == "nt":
         subprocess.run(
             ["icacls", str(path), "/inheritance:r", "/grant:r", f"{getpass.getuser()}:F"],
@@ -24,7 +21,6 @@ def restrict_to_owner(path: Path) -> None:
 
 
 def write_text(path: Path, text: str, secret: bool = False) -> None:
-    """Write via a temporary file and rename, so a crash cannot leave half a file behind."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + ".tmp")
     temp.write_text(text, encoding="utf-8")

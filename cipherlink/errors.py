@@ -1,5 +1,3 @@
-"""One error type for both HTTP services, and the FastAPI handlers that render it."""
-
 import logging
 
 from fastapi import FastAPI, Request
@@ -11,8 +9,6 @@ log = logging.getLogger("cipherlink")
 
 
 class AppError(Exception):
-    """A failure that is safe to show to the caller."""
-
     def __init__(self, status: int, code: str, message: str):
         super().__init__(message)
         self.status, self.code, self.message = status, code, message
@@ -29,7 +25,6 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):
-        # Name the bad fields, but never echo the submitted values back.
         fields = sorted({".".join(str(p) for p in e["loc"][1:]) or "body" for e in exc.errors()})
         return error_response(400, "malformed_request", "invalid or missing: " + ", ".join(fields))
 

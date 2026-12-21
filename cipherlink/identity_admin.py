@@ -1,5 +1,3 @@
-"""Local administration of identities provisioned under one CipherLink data directory."""
-
 import shutil
 import socket
 from pathlib import Path
@@ -65,7 +63,6 @@ def _available_port(used: set[int], start: int) -> int:
 def add_identity(
     data: Path, identity: str, ca: CertificateAuthority | None = None
 ) -> int:
-    """Register and provision an identity; return its local HTTP port."""
     data = Path(data)
     if not pki.valid_identity(identity) or identity == "ca":
         raise ValueError(
@@ -135,7 +132,6 @@ def add_identity(
 def remove_identity(
     data: Path, identity: str, ca: CertificateAuthority | None = None
 ) -> None:
-    """Unregister an identity, remove its peer entries, and delete its local key material."""
     data = Path(data)
     if not pki.valid_identity(identity) or identity == "ca":
         raise ValueError(

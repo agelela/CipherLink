@@ -1,8 +1,3 @@
-"""Build output/pdf/CipherLink-Report.pdf from report.md, the captured evidence and screenshots.
-
-Run from the project folder:  uv run --with reportlab python docs/report/build_report.py
-"""
-
 import json
 import re
 import sys
@@ -38,8 +33,6 @@ EVIDENCE = HERE / "evidence"
 OUT = ROOT / "output" / "pdf" / "CipherLink-Report.pdf"
 FONTS = Path("C:/Windows/Fonts")
 
-# Names and student IDs stay on the author's computer: the file is git-ignored. When it
-# exists, the copy built for submission lists them; the public copy never does.
 AUTHORS_FILE = HERE / "authors.local.txt"
 AUTHORS = (
     [line.split("; ") for line in AUTHORS_FILE.read_text(encoding="utf-8").splitlines() if line]
@@ -83,12 +76,11 @@ bullet = ParagraphStyle("bullet", parent=body, leftIndent=14, bulletIndent=4, sp
 code = ParagraphStyle(
     "code", fontName="Mono", fontSize=7.6, leading=9.6, textColor=INK, backColor=SHADE,
     borderPadding=5, spaceBefore=6, spaceAfter=10, leftIndent=5, rightIndent=5,
-)  # fmt: skip
+)
 caption = ParagraphStyle("caption", parent=cell, textColor=GREY, spaceAfter=12, spaceBefore=4)
 
 
 def inline(text: str) -> str:
-    """Markdown-like inline markup to ReportLab paragraph markup."""
     spans: list[str] = []
 
     def keep(match):
@@ -111,7 +103,6 @@ def table(rows, width, small=False, widths=None, status_column=None):
     hs, cs = (tinyhead, tiny) if small else (head, cell)
     columns = len(rows[0])
     if widths is None:
-        # Share the width in proportion to the typical length of each column, within limits.
         weights = []
         for i in range(columns):
             lengths = [len(r[i]) for r in rows]
@@ -119,7 +110,6 @@ def table(rows, width, small=False, widths=None, status_column=None):
             longest_word = max(len(w) for r in rows for w in r[i].split() or [""])
             weights.append(max(min(typical, 90), longest_word * 0.9, 7))
         widths = [width * w / sum(weights) for w in weights]
-        # No column may be narrower than its longest ordinary word.
         floors = []
         for i in range(columns):
             words = [w.strip("`*") for r in rows for w in r[i].split()]
@@ -150,9 +140,6 @@ def table(rows, width, small=False, widths=None, status_column=None):
     t = Table(data, colWidths=widths, repeatRows=1, spaceBefore=4, spaceAfter=10)
     t.setStyle(TableStyle(style))
     return t
-
-
-# --- diagrams -----------------------------------------------------------------------------
 
 
 def arrow(d, x1, y1, x2, y2, colour=INK):
@@ -209,7 +196,6 @@ def architecture(width):
 
 
 def sequence(width, actors, steps):
-    """steps: (source, target, text) for a message; (actor, actor, text) for local work."""
     gap = 26
     height = 40 + gap * len(steps) + 8
     d = Drawing(width, height)
@@ -244,7 +230,7 @@ def diagram(name, width):
             (2, 0, "certificate"),
             (0, 0, "verify against trusted root"),
             (0, 1, "store certificate.crt"),
-        ])  # fmt: skip
+        ])
     if name == "enrollment":
         return sequence(width, ["Instance", "Certificate Authority"], [
             (0, 0, "generate key pair; build and sign CSR"),
@@ -254,7 +240,7 @@ def diagram(name, width):
             (1, 1, "sign X.509 certificate; record it"),
             (1, 0, "201 {certificate}"),
             (0, 0, "verify, then store"),
-        ])  # fmt: skip
+        ])
     if name == "handshake":
         return sequence(width, ["Instance A", "Certificate Authority", "Instance B"], [
             (0, 1, "GET /certificates/B"),
@@ -267,7 +253,7 @@ def diagram(name, width):
             (2, 2, "verify A and signature; decrypt"),
             (2, 0, "201 {confirmation, signature}"),
             (0, 0, "check both; HKDF keys ready"),
-        ])  # fmt: skip
+        ])
     if name == "message":
         return sequence(width, ["User A", "Instance A", "Instance B", "User B"], [
             (0, 1, "text"),
@@ -276,11 +262,9 @@ def diagram(name, width):
             (2, 2, "check MAC, decrypt, check seq"),
             (2, 1, "201 delivered"),
             (2, 3, "show text"),
-        ])  # fmt: skip
+        ])
     raise ValueError(name)
 
-
-# --- evidence -----------------------------------------------------------------------------
 
 RESULTS = json.loads((EVIDENCE / "results.json").read_text(encoding="utf-8"))
 CAPTURE = json.loads((EVIDENCE / "http_capture.json").read_text(encoding="utf-8"))
@@ -369,7 +353,7 @@ def errors(width):
 
 def matrix(width):
     rows = [["ID", "Official requirement", "Implementation location", "Implementation explanation",
-             "Verification evidence", "Status"]]  # fmt: skip
+             "Verification evidence", "Status"]]
     for line in (HERE / "matrix.txt").read_text(encoding="utf-8").splitlines():
         if line.strip():
             rows.append([part.strip() for part in line.split(" ; ")])
@@ -377,8 +361,6 @@ def matrix(width):
     fractions = (0.035, 0.155, 0.17, 0.3, 0.235, 0.105)
     return table(rows, width, True, [width * f for f in fractions], status_column=5)
 
-
-# --- document -----------------------------------------------------------------------------
 
 PORTRAIT_WIDTH = A4[0] - 40 * mm
 LANDSCAPE_WIDTH = A4[1] - 30 * mm

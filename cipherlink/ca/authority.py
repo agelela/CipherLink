@@ -1,5 +1,3 @@
-"""CA logic: identity registry, enrollment, renewal and retrieval. No HTTP code here."""
-
 import logging
 import secrets
 import threading
@@ -16,19 +14,14 @@ from ..pki import certificates as pki
 log = logging.getLogger("cipherlink.ca")
 
 DEFAULT_VALIDITY_SECONDS = 24 * 3600
-RENEWAL_MAX_CLOCK_DIFFERENCE = 120  # seconds
+RENEWAL_MAX_CLOCK_DIFFERENCE = 120
 
 
 def enrollment_proof(token: str, csr: str) -> str:
-    """Proof that the requester knows the enrollment token, bound to this exact CSR.
-
-    The token itself never travels over the network.
-    """
     return hmac_sha256(token.encode(), b"cipherlink-enroll-v1\n" + csr.encode()).hex()
 
 
 def renewal_message(timestamp: int, certificate: str, csr: str) -> bytes:
-    """The bytes an instance signs with its existing private key to request a renewal."""
     digest = sha256(certificate.encode()).hex()
     return f"cipherlink-renew-v1\n{timestamp}\n{digest}\n{csr}".encode()
 
@@ -50,7 +43,6 @@ class CertificateAuthority:
     def initialize(
         cls, directory: Path, name: str = "CipherLink Root CA"
     ) -> "CertificateAuthority":
-        """Generate the CA key pair and self-signed root certificate. Refuses to overwrite."""
         directory = Path(directory)
         if (directory / "ca.key").exists():
             raise storage.StorageError(f"a CA already exists in {directory}")
@@ -60,7 +52,6 @@ class CertificateAuthority:
         storage.write_json(directory / "registry.json", {}, secret=True)
         return cls(directory)
 
-    # --- registry ------------------------------------------------------------------------
 
     @property
     def _registry_path(self) -> Path:
@@ -77,7 +68,6 @@ class CertificateAuthority:
         storage.write_json(self._registry_path, registry, secret=True)
 
     def register_identity(self, identity: str) -> str:
-        """Administrative action: allow `identity` to enroll. Returns its enrollment token."""
         if not pki.valid_identity(identity):
             raise ValueError("identity must be lowercase letters, digits, '-' or '_'")
         with self._lock:
@@ -90,7 +80,6 @@ class CertificateAuthority:
         return token
 
     def unregister_identity(self, identity: str) -> None:
-        """Administrative action: remove an identity and its certificate from the registry."""
         if not pki.valid_identity(identity):
             raise ValueError("identity must be lowercase letters, digits, '-' or '_'")
         with self._lock:
@@ -118,10 +107,8 @@ class CertificateAuthority:
         log.info("%s certificate for '%s', serial %s", kind, identity, info.serial)
         return certificate
 
-    # --- operations exposed over HTTP ----------------------------------------------------
 
     def enroll(self, csr: str, proof: str) -> tuple[str, bool]:
-        """Return (certificate, newly_issued) or raise AppError."""
         try:
             identity, public_key = pki.verify_csr(csr)
         except pki.InvalidCSR as exc:
@@ -130,8 +117,6 @@ class CertificateAuthority:
         with self._lock:
             registry = self._load_registry()
             record = registry.get(identity)
-            # One answer for "unknown identity" and "wrong token", so identities
-            # cannot be probed.
             token = record["token"] if record else secrets.token_urlsafe(24)
             expected = enrollment_proof(token, csr)
             if not constant_time_equal(expected.encode(), proof.encode()) or record is None:
@@ -144,7 +129,7 @@ class CertificateAuthority:
             if existing is not None:
                 current = pki.read_unverified(existing)
                 if current.public_key == public_key and not current.is_expired():
-                    return existing, False  # a retry after a lost response
+                    return existing, False
                 raise AppError(
                     409,
                     "already_enrolled",
@@ -156,7 +141,6 @@ class CertificateAuthority:
             return certificate, True
 
     def renew(self, csr: str, certificate: str, timestamp: int, signature: bytes) -> str:
-        """Issue a new certificate to the holder of the private key of the current one."""
         try:
             identity, new_key = pki.verify_csr(csr)
         except pki.InvalidCSR as exc:
@@ -206,7 +190,6 @@ class CertificateAuthority:
         return record["certificate"]
 
     def status(self) -> dict:
-        """Public summary for the status page. Contains no tokens and no private keys."""
         root = pki.read_unverified(self.certificate)
         now = pki.utcnow()
         identities = []

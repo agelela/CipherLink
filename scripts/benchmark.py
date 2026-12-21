@@ -1,5 +1,3 @@
-"""Measure the cost of the from-scratch cryptography. Run: uv run python scripts/benchmark.py"""
-
 import secrets
 import statistics
 import time

@@ -1,5 +1,3 @@
-"""The command line helpers: setup, safety checks, and the demo tamper tool."""
-
 import pytest
 
 from cipherlink import cli, storage
@@ -7,7 +5,6 @@ from cipherlink.pki import certificates as pki
 
 
 def test_tamper_always_breaks_the_signature_and_nothing_else(ca_key, rsa_key):
-    # Many certificates with different serials and lengths: the result must never vary.
     root = pki.create_root_certificate("Test Root CA", ca_key)
     for name in ["a", "martin", "ahmad", "x" * 30, "node-1", "n_2"] * 4:
         genuine = pki.issue_certificate(name, rsa_key.public_key, root, ca_key, 3600)
@@ -21,10 +18,10 @@ def test_setup_creates_ca_and_provisions_trust(tmp_path, capsys):
     assert cli.main(["--data", str(data), "setup", "--identities", "ann", "ben", "cy"]) == 0
     root = (data / "ca" / "ca.crt").read_text()
     for name in ("ann", "ben", "cy"):
-        assert (data / name / "trusted_ca.crt").read_text() == root  # provisioned out of band
+        assert (data / name / "trusted_ca.crt").read_text() == root
         config = storage.read_json(data / name / "config.json")
         assert config["identity"] == name and len(config["peers"]) == 2
-        assert not (data / name / "private.key").exists()  # endpoints generate their own, later
+        assert not (data / name / "private.key").exists()
     assert pki.read_unverified(root).fingerprint in capsys.readouterr().out
 
 
